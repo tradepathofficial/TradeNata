@@ -1,6 +1,6 @@
 # QC REPORT — XAUUSD Historical Bars (2002–2026)
 
-Sumber: OANDA/MT5 M1 (2006–2026) + daily history 2000–2005 (prefix harian & sintetis M1 2000–2005 untuk keperluan tester)
+Sumber: data historis/MT5 M1 (2006–2026) + daily history 2000–2005 (prefix harian & sintetis M1 2000–2005 untuk keperluan tester)
 
 | TF | Bars | Mulai | Terakhir | Low | High |
 |---|---:|---|---|---:|---:|
