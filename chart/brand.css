@@ -1,0 +1,822 @@
+/* ============================================================
+   TradeNata · BRAND SYSTEM tradenata.com
+   Blueprint: bg #020617 · surface rgba(15,23,42,.6) · border rgba(255,255,255,.05)
+   accent cyan #31C7E8 (glow rgba(49,199,232,.15–.30)) · text #F0F4FF/#E6F6FF/#7AA8C0
+   font: Inter (UI 400–800) · Outfit 800 (display) · JetBrains Mono (data)
+   radius: kartu 16–24px · kontrol 10–12px · badge 100px pill
+   ============================================================ */
+:root{
+  --tn-surface: rgba(15,23,42,.60);
+  --tn-surface-2: rgba(15,23,42,.78);
+  --tn-border: rgba(255,255,255,.05);
+  --tn-border-2: rgba(255,255,255,.09);
+  --tn-cyan: #31c7e8;
+  --tn-cyan-soft: rgba(49,199,232,.15);
+  --tn-cyan-line: rgba(49,199,232,.30);
+  --tn-cyan-text: #a5f3fc;
+  --tn-text: #e8edf5;
+  --tn-muted: #7aa8c0;
+  --tn-dim: #4b6070;
+  --tn-r-card: 20px;
+  --tn-r-ctl: 11px;
+}
+
+/* ---- ambience: glow lembut ala landing tradenata.com ---- */
+body{
+  background-color:#020617 !important;
+  background-image:
+    radial-gradient(900px 480px at 88% -12%, rgba(49,199,232,.10), transparent 62%),
+    radial-gradient(700px 420px at 4% 108%, rgba(18,150,184,.08), transparent 60%) !important;
+  color: var(--tn-text);
+}
+::selection{background:rgba(49,199,232,.28);color:#fff;}
+
+/* ---- topbar ---- */
+.topbar{
+  background:rgba(2,6,23,.82) !important;
+  backdrop-filter:blur(20px) saturate(140%);
+  -webkit-backdrop-filter:blur(20px) saturate(140%);
+  border-bottom:1px solid var(--tn-border) !important;
+}
+.topbar .tb-btn{
+  font:500 13px 'Inter',sans-serif !important;color:rgba(232,237,245,.66) !important;
+  background:transparent !important;border:none !important;border-radius:10px !important;height:34px;padding:0 11px !important;
+  transition:background .12s,color .12s;
+}
+.topbar .tb-btn:hover{background:rgba(255,255,255,.05) !important;color:#f0f4ff !important;}
+.topbar .tb-btn.active,.topbar .tb-btn.ind-active,.topbar .tb-btn[class*="active"]{
+  background:var(--tn-cyan-soft) !important;color:var(--tn-cyan) !important;box-shadow:inset 0 0 0 1px var(--tn-cyan-line);
+}
+.topbar .icon-btn{width:34px;height:34px;border-radius:10px !important;color:rgba(232,237,245,.66) !important;background:transparent !important;border:none !important;}
+.topbar .icon-btn:hover{background:rgba(255,255,255,.05) !important;color:#f0f4ff !important;}
+.topbar .btn-tradenata{
+  background:var(--tn-cyan) !important;color:#02131b !important;border:none !important;border-radius:12px !important;
+  font:700 13px 'Inter',sans-serif !important;height:36px;padding:0 16px !important;
+  box-shadow:0 6px 20px rgba(49,199,232,.28) !important;
+}
+.topbar .btn-tradenata:hover{background:#4fd3f0 !important;}
+.topbar .btn-bt-toggle{
+  border:1px solid var(--tn-border-2) !important;background:rgba(255,255,255,.04) !important;color:var(--tn-text) !important;
+  border-radius:12px !important;height:36px;
+}
+.topbar .btn-bt-toggle:hover{border-color:var(--tn-cyan-line) !important;}
+.topbar .sym-trigger-btn{font-family:'Outfit',sans-serif !important;font-weight:800 !important;font-size:14.5px !important;color:#f0f4ff !important;letter-spacing:-.01em;}
+.topbar .sym-trigger-btn:hover{color:var(--tn-cyan) !important;}
+.topbar .tb-sep{background:rgba(255,255,255,.08) !important;}
+.topbar .layout-btn{border-radius:10px !important;color:rgba(232,237,245,.66) !important;}
+.topbar .layout-btn:hover{background:rgba(255,255,255,.05) !important;color:#f0f4ff !important;}
+.topbar .layout-btn.active{background:var(--tn-cyan-soft) !important;color:var(--tn-cyan) !important;}
+.topbar .tf-strip .tb-btn.active{background:var(--tn-cyan-soft) !important;color:var(--tn-cyan) !important;box-shadow:inset 0 0 0 1px var(--tn-cyan-line);}
+.topbar .glass-select,.topbar .layout-sel{
+  background-color:rgba(255,255,255,.04) !important;border:1px solid var(--tn-border-2) !important;border-radius:10px !important;
+  color:var(--tn-text) !important;font:500 12.5px 'Inter',sans-serif !important;height:32px;
+}
+
+/* ---- popover (timeframe, chart type, layout, TZ, dll) ---- */
+.tb-popover,.tb-popover *{}
+.tb-popover{
+  background:rgba(8,14,30,.97) !important;border:1px solid var(--tn-border-2) !important;border-radius:16px !important;
+  box-shadow:0 28px 80px rgba(0,0,0,.65) !important;backdrop-filter:blur(20px);
+  padding:10px !important;
+}
+.tb-pop-head{font:700 10px 'Inter',sans-serif !important;letter-spacing:.15em !important;color:var(--tn-muted) !important;text-transform:uppercase;padding:8px 8px 4px !important;}
+.tb-pop-row{border-radius:10px !important;font:500 13px 'Inter',sans-serif !important;color:var(--tn-text) !important;}
+.tb-pop-row:hover{background:rgba(255,255,255,.05) !important;}
+.tb-pop-row.active{background:var(--tn-cyan-soft) !important;color:#f0f4ff !important;box-shadow:inset 0 0 0 1px var(--tn-cyan-line);}
+.pill-btn{border-radius:10px !important;}
+
+/* ---- tab bar chart ---- */
+#chartTabs{background:rgba(2,6,23,.6) !important;border-bottom:1px solid var(--tn-border) !important;backdrop-filter:blur(12px);}
+#chartTabs .ct-tab,#chartTabs > div,#chartTabs button{border-radius:12px !important;}
+#chartTabs .ct-tab:hover{background:rgba(255,255,255,.04) !important;}
+#chartTabs .ct-tab.active{background:var(--tn-cyan-soft) !important;box-shadow:inset 0 0 0 1px var(--tn-cyan-line) !important;color:#f0f4ff !important;}
+#chartTabs .ct-tf{background:var(--tn-cyan-soft) !important;color:var(--tn-cyan-text) !important;border-radius:999px !important;font:700 10px 'JetBrains Mono',monospace !important;padding:1px 6px !important;}
+
+/* ---- drawing rail + flyout ---- */
+.draw-rail{
+  background:rgba(2,6,23,.62) !important;border-right:1px solid var(--tn-border) !important;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+.draw-rail button,.draw-rail .ds-icon-btn{
+  width:40px !important;height:40px !important;border-radius:12px !important;
+  background:transparent !important;border:none !important;color:rgba(232,237,245,.60) !important;
+  transition:background .12s,color .12s;
+}
+.draw-rail button:hover{background:rgba(255,255,255,.05) !important;color:#f0f4ff !important;}
+.draw-rail button.active,.draw-rail .ds-icon-btn.active,.draw-rail .ind-active{
+  background:var(--tn-cyan-soft) !important;color:var(--tn-cyan) !important;box-shadow:inset 0 0 0 1px var(--tn-cyan-line) !important;
+}
+.tv-flyout,.tv-tree-drawer,.draw-style-bar,.tv-fav-bar,.replay-dock,.ds-swatch-pop,.tb-popover{
+  background:rgba(8,14,30,.96) !important;border:1px solid var(--tn-border-2) !important;border-radius:16px !important;
+  box-shadow:0 24px 70px rgba(0,0,0,.6) !important;backdrop-filter:blur(18px);
+}
+.tv-fly-item,.tv-fly-row{border-radius:10px !important;}
+.tv-fly-item:hover{background:rgba(255,255,255,.05) !important;}
+
+/* ---- HUD & panel di chart ---- */
+.hud-card{
+  background:var(--tn-surface) !important;border:1px solid var(--tn-border) !important;border-radius:16px !important;
+  backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+  box-shadow:0 10px 34px rgba(0,0,0,.35);
+}
+.hud-sym{font-family:'Outfit',sans-serif !important;font-weight:800 !important;color:#f0f4ff !important;}
+.hud-tf-tag{background:var(--tn-cyan-soft) !important;color:var(--tn-cyan-text) !important;border:1px solid var(--tn-cyan-line) !important;border-radius:999px !important;font:700 10px 'JetBrains Mono',monospace !important;padding:1px 7px !important;}
+#tnTopTools{background:transparent !important;border:none !important;border-radius:0 !important;backdrop-filter:none !important;box-shadow:none !important;padding:0 !important;top:auto !important;bottom:auto !important;right:auto !important;left:auto !important;transform:none !important;}
+#tnTopTools .tn-pill:hover,#tnTopTools #xauLiveBtn:hover,#tnTopTools #tnAlertBtn:hover,#tnTopTools #pfToggleBtn:hover,#tnTopTools .tn-seg-b:hover{background:rgba(255,255,255,.06) !important;}
+#tnTopTools #pfToggleBtn.active{background:var(--tn-cyan-soft) !important;color:var(--tn-cyan) !important;box-shadow:inset 0 0 0 1px var(--tn-cyan-line) !important;}
+#tnTopTools .tn-seg{background:transparent !important;border-color:transparent !important;}
+
+/* ---- status bar ---- */
+.statusbar{
+  background:rgba(2,6,23,.86) !important;border-top:1px solid var(--tn-border) !important;
+  backdrop-filter:blur(16px);color:var(--tn-muted);
+}
+.statusbar .micro-btn{
+  background:rgba(255,255,255,.04) !important;border:1px solid var(--tn-border-2) !important;border-radius:8px !important;
+  color:var(--tn-text) !important;font:500 11.5px 'Inter',sans-serif !important;height:22px;padding:0 9px !important;
+}
+.statusbar .micro-btn:hover{border-color:var(--tn-cyan-line) !important;color:#fff !important;}
+#tnStatusSessions{border-left-color:rgba(255,255,255,.08) !important;}
+#tnStatusSessions .tn-sess{font-family:'JetBrains Mono',monospace !important;color:var(--tn-dim) !important;}
+#tnStatusSessions .tn-sess.open{color:var(--tn-cyan-text) !important;}
+
+/* ---- context menu ---- */
+.tv-ctx-menu{background:rgba(8,14,30,.96) !important;border:1px solid var(--tn-border-2) !important;border-radius:14px !important;box-shadow:0 24px 70px rgba(0,0,0,.65) !important;backdrop-filter:blur(20px);}
+.tv-ctx-item{border-radius:9px !important;font:500 13px 'Inter',sans-serif !important;color:var(--tn-text) !important;}
+.tv-ctx-item:hover{background:rgba(255,255,255,.05) !important;color:#fff !important;}
+
+/* ---- badge pill ala tradenata.com ---- */
+.sym-src-badge,.bt-live-badge,.pf-badge,.pfb-tag{
+  background:var(--tn-cyan-soft) !important;border:1px solid var(--tn-cyan-line) !important;color:var(--tn-cyan-text) !important;
+  border-radius:100px !important;font:700 10px 'Inter',sans-serif !important;letter-spacing:.06em;padding:2px 8px !important;
+}
+
+/* ---- Pattern Finder / panel lain ---- */
+#pfPanel,#pfBoard,.pfb-card,.ct-picker{
+  background:rgba(6,12,27,.97) !important;border:1px solid var(--tn-border-2) !important;border-radius:18px !important;
+  box-shadow:0 30px 90px rgba(0,0,0,.65) !important;backdrop-filter:blur(20px);
+}
+#pfToggleBtn{font-family:'Inter',sans-serif !important;font-weight:600 !important;}
+
+/* ---- multi-chart pane ---- */
+.mc-pane{border:1px solid var(--tn-border) !important;border-radius:14px !important;background:rgba(15,23,42,.45) !important;}
+.mc-head{background:rgba(15,23,42,.55) !important;border-bottom:1px solid var(--tn-border) !important;}
+
+/* ---- loading pill, toast, replay ---- */
+.loading-pill,.ct-toast,.replay-banner,.replay-overlay{background:rgba(8,14,30,.92) !important;border:1px solid var(--tn-border-2) !important;border-radius:14px !important;backdrop-filter:blur(16px);}
+.rp-btn,.rp-close{border-radius:10px !important;}
+.rp-play-btn{background:var(--tn-cyan) !important;color:#02131b !important;border:none !important;border-radius:12px !important;box-shadow:0 6px 18px rgba(49,199,232,.3) !important;}
+
+/* ---- tombol primer generik ---- */
+.tv-btn-done,#chartSettingsDoneBtn{font-family:'Inter',sans-serif !important;}
+
+/* ---- topbar tightness (anti tumpang tindih) ---- */
+.topbar{gap:6px !important;padding-left:10px !important;padding-right:10px !important;}
+.topbar-left{flex:1 1 auto !important;min-width:0 !important;gap:2px !important;}
+.topbar-right{flex:0 0 auto !important;gap:4px !important;}
+.topbar .tb-btn{padding:0 8px !important;}
+@media (max-width:1440px){
+  .topbar .tb-btn{font-size:12.5px !important;padding:0 7px !important;}
+  .topbar .icon-btn{width:30px !important;height:30px !important;}
+  .topbar .sym-trigger-btn{font-size:13.5px !important;}
+  .topbar .sym-kbd-slash{display:none !important;}
+}
+
+/* ============================================================
+   TYPE SCALE — menyeimbangkan ukuran harga/ikon/font
+   micro/label 10–11px · kontrol & UI 12.5px · data mono 12.5px · judul 15–18px
+   ============================================================ */
+body{font-size:13px !important;}
+/* topbar */
+.topbar .tb-btn{font-size:12.5px !important;font-weight:500 !important;}
+.topbar .sym-trigger-btn{font-size:14px !important;font-weight:800 !important;}
+.topbar .btn-tradenata,.topbar .btn-bt-toggle{font-size:12.5px !important;font-weight:700 !important;}
+.topbar .icon-btn{font-size:14px !important;}
+.topbar .icon-btn svg,.topbar .tb-btn svg{width:15px !important;height:15px !important;}
+/* tab bar + quick tools */
+#chartTabs .ct-tab{font-size:12.5px !important;}
+#chartTabs .ct-name{font-size:12.5px !important;font-weight:600 !important;}
+#chartTabs .ct-tf{font-size:10px !important;}
+#chartTabs button{font-size:12.5px !important;line-height:1 !important;}
+#tnTopTools .tn-pill,#tnTopTools #pfToggleBtn{font-size:12.5px !important;font-weight:600 !important;}
+#tnTopTools #xauLiveBtn{font-size:12px !important;font-weight:700 !important;}
+#tnTopTools .tn-seg-b{font-size:11px !important;font-weight:600 !important;}
+/* HUD chart */
+.hud-card{font-size:13px !important;line-height:1.35 !important;}
+.hud-sym{font-size:15px !important;font-weight:800 !important;}
+.hud-tf-tag{font-size:10px !important;font-weight:700 !important;}
+.hud-time,.hud-delta{font-size:12.5px !important;}
+.hud-delta{font-weight:700 !important;}
+.hud-metrics{font-size:12.5px !important;line-height:1.45 !important;}
+/* status bar */
+.statusbar{font-size:12.5px !important;}
+#statusRange{font-size:12.5px !important;}
+.statusbar .micro-btn{font-size:11.5px !important;font-weight:500 !important;}
+#tnStatusSessions .tn-sess{font-size:10.5px !important;}
+/* rail & menus konsisten */
+.draw-rail button,.draw-rail .ds-icon-btn{font-size:12.5px !important;}
+.draw-rail button svg,.draw-rail .ds-icon-btn svg{width:17px !important;height:17px !important;}
+.tv-ctx-item{font-size:13px !important;}
+.tv-ctx-hint{font-size:10.5px !important;}
+/* modal & panel: base 13px, judul seksi 10px eyebrow, judul besar 18px */
+.tv-set-modal{font-size:13px !important;}
+.tv-fly-item,.pf-row,.pfb-row{font-size:12.5px !important;}
+
+/* ---- logo tradenata (transparan) ---- */
+.tn-brand{align-items:center !important;gap:8px !important;}
+.tn-logo-img{height:26px;width:auto;display:block;object-fit:contain;user-select:none;}
+@media (max-width:1440px){.tn-logo-img{height:23px;}}
+@media (max-width:1200px){.tn-logo-img{height:21px;}}
+#tnChartLogo{position:absolute;left:14px;bottom:46px;height:22px;width:auto;opacity:.62;pointer-events:none;user-select:none;z-index:20;}
+@media (max-width:1200px){#tnChartLogo{height:18px;opacity:.42;}}
+
+/* ============================================================
+   FOOTER BAR — presisi & seragam (tinggi 26px semua kontrol, ikon 15px)
+   ============================================================ */
+.statusbar{height:36px !important;padding:0 10px !important;align-items:center !important;}
+.statusbar .status-left{gap:6px !important;align-items:center !important;}
+.statusbar .status-right{gap:6px !important;align-items:center !important;}
+.statusbar button{display:inline-flex !important;align-items:center !important;justify-content:center !important;line-height:1 !important;vertical-align:middle !important;}
+.statusbar #tnTopTools{height:28px !important;align-items:center !important;gap:2px !important;}
+.statusbar #tnTopTools .tn-pill,.statusbar #tnTopTools #tnAlertBtn{width:26px !important;height:26px !important;padding:0 !important;border-radius:7px !important;}
+.statusbar #tnTopTools .tn-pill svg,.statusbar #tnTopTools #tnAlertBtn svg{width:15px !important;height:15px !important;display:block !important;}
+.statusbar #tnTopTools #xauLiveBtn{height:26px !important;padding:0 7px !important;font-size:12px !important;gap:5px !important;border-radius:7px !important;}
+.statusbar #tnTopTools #xauLiveBtn .xl-dot{width:6px !important;height:6px !important;}
+.statusbar #tnTopTools .tn-seg{height:26px !important;padding:0 !important;}
+.statusbar #tnTopTools .tn-seg-b{height:22px !important;padding:0 6px !important;font-size:11px !important;font-weight:600 !important;border-radius:6px !important;}
+.statusbar #tnTopTools #pfToggleBtn{height:26px !important;padding:0 9px !important;font-size:12px !important;font-weight:600 !important;border-radius:7px !important;gap:5px !important;}
+.statusbar #tnTopTools #pfToggleBtn svg{width:14px !important;height:14px !important;}
+.statusbar #tnTopTools .tn-sep{width:1px !important;height:14px !important;background:rgba(255,255,255,.10) !important;margin:0 4px !important;display:inline-block;}
+.statusbar .pine-footer-btn{height:26px !important;padding:0 9px !important;font-size:12px !important;font-weight:600 !important;border-radius:7px !important;gap:6px !important;background:transparent !important;border:1px solid transparent !important;color:rgba(232,237,245,.66) !important;}
+.statusbar .pine-footer-btn:hover{background:rgba(255,255,255,.06) !important;color:#f0f4ff !important;}
+.statusbar .pine-footer-btn svg{width:14px !important;height:14px !important;}
+.statusbar .pine-footer-btn span{font:600 12px 'Inter',sans-serif !important;letter-spacing:0 !important;}
+.statusbar .micro-btn{height:26px !important;padding:0 10px !important;font-size:11.5px !important;font-weight:500 !important;border-radius:7px !important;}
+#liveClockTxt{font-size:12px !important;font-variant-numeric:tabular-nums;}
+#tnStatusSessions{align-items:center !important;height:26px !important;padding-left:8px !important;margin-left:2px !important;}
+#tnStatusSessions .tn-sess{font-size:10.5px !important;height:20px;display:inline-flex;align-items:center;gap:4px;}
+.statusbar .live-dot{flex:0 0 auto;}
+
+/* dock lama kiri-bawah dihapus permanen */
+#tnDock{display:none !important;}
+
+/* ============================================================
+   PRECISION PASS — legend HUD borderless ala TradingView/Vela,
+   topbar 48px, rail 46px, ikon & jarak seragam
+   ============================================================ */
+/* --- HUD: TV/Vela legend tanpa kotak --- */
+.hud-card{background:transparent !important;border:none !important;box-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;padding:0 0 0 2px !important;top:10px !important;left:14px !important;gap:2px !important;border-radius:0 !important;max-width:calc(100% - 110px) !important;}
+.hud-card,.hud-card *{text-shadow:0 1px 3px rgba(2,6,23,.9) !important;}
+body.light .hud-card,body.light .hud-card *{text-shadow:none !important;}
+.hud-top{gap:8px !important;align-items:baseline !important;}
+.hud-sym{font-family:'Inter',sans-serif !important;font-weight:700 !important;font-size:14px !important;color:#f0f4ff !important;letter-spacing:0 !important;}
+#hudSrcBadge,.hud-src-wrap .sym-src-badge{background:transparent !important;border:none !important;color:var(--tn-muted) !important;font:600 11px 'Inter',sans-serif !important;letter-spacing:.02em !important;padding:0 2px !important;border-radius:0 !important;}
+.hud-src-wrap{display:inline-flex;align-items:baseline;gap:4px;}
+.hud-tf-tag{background:transparent !important;border:none !important;padding:0 !important;font:600 12px 'Inter',sans-serif !important;color:#c8d8e6 !important;}
+.hud-tf-tag::before{content:'· ';color:var(--tn-dim);}
+.hud-time{font:500 11.5px 'JetBrains Mono',monospace !important;color:var(--tn-muted) !important;}
+.hud-delta{font:600 12px 'JetBrains Mono',monospace !important;}
+.hud-metrics{gap:10px !important;font:500 12px 'JetBrains Mono',monospace !important;color:#c8d8e6 !important;}
+.hud-metrics .m-item{display:inline-flex;align-items:baseline;gap:3px;}
+.hud-metrics .m-lbl{color:var(--tn-muted) !important;font-weight:500 !important;}
+.hud-metrics .m-val{color:#e6f6ff !important;}
+.hud-card .ind-chip,#indLegendStack .ind-chip,.hud-card .legend-chip{background:transparent !important;border:none !important;box-shadow:none !important;padding:1px 4px !important;border-radius:6px !important;font:500 11.5px 'Inter',sans-serif !important;color:#c8d8e6 !important;}
+#indLegendStack{gap:1px !important;}
+
+/* --- TOPBAR 48px presisi --- */
+.topbar{height:48px !important;min-height:48px !important;padding:0 10px !important;}
+.topbar .tb-btn{height:30px !important;padding:0 9px !important;border-radius:8px !important;font-size:12.5px !important;}
+.topbar .icon-btn{width:30px !important;height:30px !important;border-radius:8px !important;}
+.topbar .icon-btn svg{width:16px !important;height:16px !important;}
+.topbar .tb-btn svg{width:15px !important;height:15px !important;}
+.topbar .tb-sep{height:18px !important;margin:0 3px !important;}
+.topbar .btn-tradenata{height:32px !important;border-radius:9px !important;padding:0 14px !important;font-size:12.5px !important;}
+.topbar .btn-bt-toggle{height:32px !important;border-radius:9px !important;padding:0 10px !important;font-size:12.5px !important;}
+.topbar .sym-trigger-btn{height:30px !important;padding:0 6px !important;gap:6px !important;}
+.topbar .tf-strip{gap:1px !important;}
+.topbar .tf-strip .tb-btn{min-width:30px;justify-content:center;padding:0 7px !important;}
+.topbar .sym-src-badge,.topbar .bt-live-badge{font-size:9.5px !important;padding:1px 6px !important;}
+.topbar .btn-bt-toggle img{height:15px !important;}
+
+/* --- DRAWING RAIL 46px, tombol 36px, ikon 18px --- */
+.workspace{gap:0 !important;}
+.draw-rail{width:46px !important;min-width:46px !important;padding:6px 5px !important;gap:3px !important;align-items:center !important;}
+.draw-rail button,.draw-rail .ds-icon-btn{width:36px !important;height:36px !important;border-radius:10px !important;padding:0 !important;}
+.draw-rail button svg,.draw-rail .ds-icon-btn svg{width:18px !important;height:18px !important;}
+.draw-rail .rail-sep{width:24px !important;margin:3px auto !important;}
+
+/* --- status bar / footer: 36px, font 11.5–12 --- */
+.statusbar{height:36px !important;}
+#liveClockTxt{font-size:11.5px !important;letter-spacing:.02em;}
+
+/* --- scrollbar tipis global --- */
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:8px;}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.2);}
+
+#indLegendStack,#indLegendStack *{white-space:nowrap !important;}
+
+/* ============================================================
+   PERFORMANCE PASS — hilangkan blur di atas canvas (berat di GPU)
+   ============================================================ */
+body{background-image:none !important;background-color:#020617 !important;}
+.topbar{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;background:rgba(2,6,23,.97) !important;}
+.draw-rail{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;background:#040a19 !important;}
+.statusbar{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;background:#020617 !important;}
+#chartTabs{backdrop-filter:none !important;background:#030918 !important;}
+#tnTopTools{backdrop-filter:none !important;}
+.hud-card{backdrop-filter:none !important;}
+.tv-flyout,.tv-tree-drawer,.draw-style-bar,.replay-dock,.tb-popover,.tv-ctx-menu{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;background:rgba(4,9,22,.98) !important;}
+#tnAlertPanel,#tnWatchPanel{backdrop-filter:none !important;}
+
+/* ============================================================
+   FAV BAR — toolbar favorit melayang (aktifkan lagi)
+   ============================================================ */
+.tv-fav-bar{display:inline-flex !important;position:absolute;left:58px;bottom:42px;z-index:18 !important;align-items:center !important;gap:2px !important;padding:3px 6px !important;border-radius:11px !important;background:rgba(8,14,30,.94) !important;border:1px solid rgba(255,255,255,.08) !important;box-shadow:0 14px 38px rgba(0,0,0,.5) !important;backdrop-filter:none !important;}
+.tv-fav-bar .tv-drag-grip{color:#4b6070 !important;cursor:grab !important;padding:0 3px !important;font-size:13px !important;user-select:none;}
+.tv-fav-bar .tv-fav-btn{width:30px !important;height:30px !important;border-radius:8px !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;background:transparent !important;border:none !important;color:#9fb3c8 !important;cursor:pointer !important;padding:0 !important;}
+.tv-fav-bar .tv-fav-btn:hover{background:rgba(255,255,255,.07) !important;color:#f0f4ff !important;}
+.tv-fav-bar .tv-fav-btn.active{background:rgba(49,199,232,.15) !important;color:#31c7e8 !important;box-shadow:inset 0 0 0 1px rgba(49,199,232,.35) !important;}
+.tv-fav-bar .tv-fav-btn svg{width:17px !important;height:17px !important;}
+
+/* ============================================================
+   RESPONSIVE NARROW — topbar/footer tidak tumpuk saat sempit
+   ============================================================ */
+.topbar,.topbar-left,.topbar-right{min-width:0;}
+.tf-strip{overflow-x:auto;scrollbar-width:none;}
+.tf-strip::-webkit-scrollbar{display:none;}
+#chartTabs{overflow-x:auto;scrollbar-width:none;}
+#chartTabs::-webkit-scrollbar{display:none;}
+.statusbar{overflow-x:auto;scrollbar-width:none;}
+.statusbar::-webkit-scrollbar{display:none;}
+.statusbar .status-left,.statusbar .status-right{flex:0 0 auto;}
+
+@media (max-width:900px){
+  .topbar{height:44px !important;min-height:44px !important;padding:0 6px !important;gap:4px !important;}
+  .topbar .tb-sep{display:none !important;}
+  .topbar-left{flex:1 1 auto !important;overflow:hidden !important;}
+  .topbar .tn-logo-img{height:20px !important;}
+  .topbar #chartTypeLbl,.topbar #dateJumpCapsule,.topbar #tzWrap,.topbar .layout-sel,
+  .topbar #symSrcBadge,.topbar #btLiveBadge,.topbar .sym-kbd-slash{display:none !important;}
+  .topbar #indPopBtn,.topbar #replayToggleBtn,.topbar #chartTypeBtn{width:30px !important;padding:0 !important;justify-content:center !important;gap:0 !important;}
+  .topbar #indPopBtn .lbl,.topbar #indPopBtn span:not(.ind-dot):not([class]),.topbar #replayToggleBtn span:not([class]){display:none;}
+  .topbar #indPopBtn{font-size:0 !important;}
+  .topbar #indPopBtn svg,.topbar #replayToggleBtn svg{width:16px !important;height:16px !important;}
+  .topbar #replayToggleBtn{font-size:0 !important;}
+  .topbar .sym-trigger-btn{font-size:12.5px !important;padding:0 5px !important;gap:4px !important;}
+  .topbar .tf-strip{flex:1 1 auto !important;min-width:0 !important;}
+  .topbar .tf-strip .tb-btn{flex:0 0 auto;font-size:12px !important;min-width:24px !important;padding:0 5px !important;height:28px !important;}
+  .topbar-right{flex:0 0 auto !important;gap:2px !important;}
+  .topbar .icon-btn{width:28px !important;height:28px !important;}
+  .topbar .btn-tradenata,.topbar .btn-bt-toggle{height:28px !important;padding:0 8px !important;font-size:11.5px !important;}
+  .statusbar{height:32px !important;padding:0 6px !important;}
+  #tnStatusSessions{display:none !important;}
+}
+@media (max-width:520px){
+  .topbar .tn-brand{display:none !important;}
+  .topbar .btn-tradenata{display:none !important;}
+}
+
+/* ============================================================
+   CURRENCY BOX — pemilih mata uang di puncak sumbu harga (ala TradingView)
+   ============================================================ */
+#tnCurBox{position:absolute;top:5px;right:5px;z-index:36;display:flex;align-items:center;}
+#tnCurSel{appearance:none;-webkit-appearance:none;height:24px;min-width:58px;padding:0 16px 0 7px;border-radius:5px;
+  background:#131722 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='9' height='9' viewBox='0 0 24 24' fill='none' stroke='%23b2b5be' stroke-width='3'><polyline points='6 9 12 15 18 9'/></svg>") no-repeat right 5px center;
+  border:1px solid rgba(255,255,255,.10);color:#d1d4dc;font:600 11px 'JetBrains Mono',monospace;cursor:pointer;outline:none;}
+#tnCurSel:hover{border-color:rgba(49,199,232,.45);color:#fff;}
+#tnCurSel:focus{border-color:#31c7e8;}
+#tnCurSel option{background:#131722;color:#e2e8f0;}
+body.light #tnCurSel{background-color:#fff;color:#131722;}
+
+/* ============================================================
+   SPLASH LOADING — logo Tradenata saat memuat data
+   ============================================================ */
+#tnSplash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+  background:radial-gradient(circle at 50% 42%, #07142b 0%, #020617 62%);transition:opacity .4s ease, visibility .4s ease;}
+#tnSplash.hide{opacity:0;visibility:hidden;pointer-events:none;}
+#tnSplash .tn-splash-logo{height:44px;width:auto;user-select:none;pointer-events:none;
+  filter:drop-shadow(0 0 26px rgba(49,199,232,.38));animation:tnSplashPulse 1.7s ease-in-out infinite;}
+#tnSplash .tn-splash-bar{width:190px;height:3px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;position:relative;}
+#tnSplash .tn-splash-bar:after{content:'';position:absolute;left:-45%;top:0;width:45%;height:100%;border-radius:3px;
+  background:linear-gradient(90deg,#31c7e8,#10b981);animation:tnSplashSlide 1.05s ease-in-out infinite;}
+#tnSplash .tn-splash-txt{font:600 11.5px 'Inter',sans-serif;color:#7f97ad;letter-spacing:.08em;text-transform:uppercase;}
+@keyframes tnSplashSlide{0%{left:-45%}100%{left:105%}}
+@keyframes tnSplashPulse{0%,100%{opacity:.85;transform:scale(1)}50%{opacity:1;transform:scale(1.035)}}
+.loading-pill .lp-logo{height:12px;width:auto;margin-right:2px;opacity:.92;vertical-align:middle;}
+
+/* pill 'Memuat data...' dihapus — loading memakai splash berlogo Tradenata */
+#loadingPill{display:none !important;}
+
+/* ============================================================
+   SYMBOL MODAL CLEAN — flat monochrome, tipografi pas, footer rapi
+   ============================================================ */
+#tvSymBackdrop{background:rgba(2,6,23,.72) !important;}
+.tv-sym-modal{max-width:780px !important;height:min(640px,82vh) !important;border-radius:12px !important;background:#0b1220 !important;border:1px solid rgba(255,255,255,.08) !important;box-shadow:0 30px 80px rgba(0,0,0,.7) !important;}
+.tv-sym-modal::before{display:none !important;}
+.tv-sym-head{padding:13px 16px 10px !important;align-items:center !important;}
+.tv-sym-title{display:inline-flex;align-items:center;gap:8px;font:700 15px 'Inter',sans-serif !important;color:#f1f5f9 !important;letter-spacing:-.01em;}
+.tv-sym-title svg{width:15px !important;height:15px !important;stroke:#31c7e8 !important;}
+.tv-sym-count-pill{font:600 10px 'JetBrains Mono',monospace !important;padding:2px 6px !important;border-radius:5px !important;background:rgba(255,255,255,.04) !important;border:1px solid rgba(255,255,255,.08) !important;color:#8ea4b8 !important;}
+.tv-sym-head .rp-close{width:26px !important;height:26px !important;font-size:12px !important;}
+.tv-sym-search-wrap{margin:0 16px 10px !important;height:36px !important;padding:0 11px !important;border-radius:8px !important;background:#060a14 !important;border:1px solid rgba(255,255,255,.09) !important;gap:8px !important;}
+.tv-sym-search-wrap svg{width:14px !important;height:14px !important;stroke:#6b7d90 !important;}
+.tv-sym-search-wrap input{font:500 13px 'Inter',sans-serif !important;color:#e6edf6 !important;}
+.tv-sym-search-wrap input::placeholder{color:#5d6e80 !important;}
+/* kategori: satu baris scroll, flat, tanpa ikon warna */
+.tv-sym-cats{flex-wrap:nowrap !important;overflow-x:auto !important;scrollbar-width:none !important;gap:4px !important;padding:0 16px 10px !important;}
+.tv-sym-cats::-webkit-scrollbar{display:none !important;}
+.tv-sym-cat{height:27px !important;padding:0 9px !important;border-radius:7px !important;border:1px solid rgba(255,255,255,.08) !important;background:transparent !important;color:#8ea4b8 !important;font:600 11px 'Inter',sans-serif !important;gap:5px !important;}
+.tv-sym-cat img{display:none !important;}
+.tv-sym-cat:hover{color:#e6edf6 !important;background:rgba(255,255,255,.05) !important;}
+.tv-sym-cat.active{background:rgba(49,199,232,.12) !important;border-color:rgba(49,199,232,.42) !important;color:#7fe3ff !important;}
+/* header tabel */
+.tv-sym-thead{grid-template-columns:24px minmax(170px,1fr) 118px 78px 104px !important;gap:8px !important;padding:6px 16px !important;background:transparent !important;border-top:1px solid rgba(255,255,255,.05) !important;border-bottom:1px solid rgba(255,255,255,.06) !important;font:600 9.5px 'JetBrains Mono',monospace !important;letter-spacing:.09em !important;color:#5d6e80 !important;}
+.tv-sym-list{padding:4px 8px 8px !important;}
+.tv-sym-list::-webkit-scrollbar{width:8px !important;}
+.tv-sym-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12) !important;border-radius:8px !important;}
+/* baris */
+.tv-sym-row{grid-template-columns:24px minmax(170px,1fr) 118px 78px 104px !important;gap:8px !important;padding:5px 8px !important;border-radius:8px !important;border:1px solid transparent !important;min-height:44px !important;}
+.tv-sym-row:hover{background:rgba(255,255,255,.04) !important;border-color:transparent !important;}
+.tv-sym-row.kb-focus{background:rgba(255,255,255,.05) !important;border-color:rgba(255,255,255,.09) !important;}
+.tv-sym-row.current{background:rgba(49,199,232,.07) !important;border-color:rgba(49,199,232,.22) !important;}
+.tv-sym-star{font-size:14px !important;color:#46586b !important;padding:2px !important;border-radius:5px !important;}
+.tv-sym-star:hover,.tv-sym-star.on{color:#31c7e8 !important;}
+/* avatar: monokrom flat (abaikan warna inline) */
+.tv-sym-avatar{width:26px !important;height:26px !important;border-radius:7px !important;background:rgba(255,255,255,.055) !important;border:1px solid rgba(255,255,255,.08) !important;color:#c3d0de !important;font:700 8.5px 'Inter',sans-serif !important;letter-spacing:.02em !important;text-transform:uppercase;}
+.tv-sym-main{gap:9px !important;min-width:0 !important;}
+.tv-sym-pair-line{gap:6px !important;}
+.tv-sym-ticker{font:600 12.5px 'Inter',sans-serif !important;color:#eef3f9 !important;letter-spacing:0 !important;}
+.tv-sym-type{font:600 8.5px 'JetBrains Mono',monospace !important;padding:1px 4px !important;border-radius:3px !important;background:transparent !important;border:1px solid rgba(255,255,255,.10) !important;color:#6b7d90 !important;}
+.tv-sym-desc{font:400 10.5px 'Inter',sans-serif !important;color:#6b7d90 !important;margin-top:1px !important;}
+.tv-sym-price{font:500 12.5px 'JetBrains Mono',monospace !important;color:#e6edf6 !important;font-variant-numeric:tabular-nums;}
+.tv-sym-chg{font:600 11.5px 'JetBrains Mono',monospace !important;font-variant-numeric:tabular-nums;}
+.tv-sym-chg.up{color:#26a69a !important;}
+.tv-sym-chg.down{color:#ef5350 !important;}
+.tv-sym-chg.flat{color:#8ea4b8 !important;}
+/* pill bursa flat tanpa logo warna */
+.tv-ex-pill{background:transparent !important;border:1px solid rgba(255,255,255,.08) !important;color:#7d90a3 !important;font:600 8.5px 'JetBrains Mono',monospace !important;padding:2px 5px !important;border-radius:4px !important;letter-spacing:.04em !important;gap:0 !important;}
+.tv-ex-pill img,.tv-ex-pill svg{display:none !important;}
+.tv-ex-pill.bittime,.tv-ex-pill.tradenata{background:transparent !important;border-color:rgba(255,255,255,.08) !important;color:#7d90a3 !important;}
+.tv-sym-exchange{display:flex;justify-content:flex-end;}
+/* footer: satu baris, tidak tumpuk */
+.tv-sym-foot{flex-wrap:nowrap !important;white-space:nowrap !important;gap:10px !important;padding:8px 16px !important;background:#080d18 !important;border-top:1px solid rgba(255,255,255,.06) !important;font:500 10.5px 'Inter',sans-serif !important;color:#6b7d90 !important;overflow:hidden !important;}
+.tv-sym-foot>div{display:inline-flex !important;align-items:center !important;gap:8px !important;min-width:0 !important;}
+.tv-sym-foot>div:last-child{overflow:hidden !important;text-overflow:ellipsis !important;flex:0 1 auto !important;}
+.tv-sym-foot>div:last-child img{display:none !important;}
+.tv-sym-foot strong{color:#9fb3c8 !important;font-weight:600 !important;}
+.tv-sym-foot kbd{font:600 9px 'JetBrains Mono',monospace !important;padding:1px 4px !important;border-radius:3px !important;background:rgba(255,255,255,.05) !important;border:1px solid rgba(255,255,255,.09) !important;color:#9fb3c8 !important;}
+@media (max-width:680px){
+  .tv-sym-cats{flex-wrap:nowrap !important;}
+  .tv-sym-thead,.tv-sym-row{grid-template-columns:22px minmax(110px,1fr) 92px 70px 0 !important;}
+  .tv-sym-thead span:nth-child(5),.tv-sym-exchange{display:none !important;}
+  .tv-sym-foot>div:last-child{display:none !important;}
+}
+
+/* logo Bittime tetap biru & tampil (chip + pill bursa + footer) */
+.tv-sym-cat img{display:inline-block !important;height:13px !important;width:auto !important;flex:0 0 auto;}
+.tv-ex-pill img{display:inline-block !important;height:12px !important;width:auto !important;flex:0 0 auto;}
+.tv-sym-foot>div:last-child img{display:inline-block !important;height:12px !important;width:auto !important;flex:0 0 auto;}
+.tv-ex-pill.bittime{background:rgba(37,99,235,.16) !important;border-color:rgba(59,130,246,.42) !important;color:#93c5fd !important;padding:2px 6px 2px 4px !important;gap:5px !important;}
+.tv-sym-foot .bt-logo-img{opacity:1 !important;}
+
+/* splash: proporsi logo & bar lebih besar dan seimbang */
+#tnSplash{gap:30px !important;}
+#tnSplash .tn-splash-logo{height:clamp(60px,7.4vw,96px) !important;width:auto !important;max-width:74vw !important;}
+#tnSplash .tn-splash-bar{width:clamp(220px,26vw,360px) !important;height:4px !important;border-radius:4px !important;}
+
+/* backdrop modal simbol: blur tipis supaya chart di belakang masih kelihatan */
+#tvSymBackdrop{background:rgba(2,6,23,.42) !important;backdrop-filter:blur(1.5px) !important;-webkit-backdrop-filter:blur(1.5px) !important;}
+
+/* SYMBOL MODAL — skala ala TradingView: logo & teks lebih besar, presisi */
+.tv-sym-modal{max-width:880px !important;height:min(690px,86vh) !important;}
+.tv-sym-head{padding:16px 20px 12px !important;}
+.tv-sym-title{font:700 17px 'Inter',sans-serif !important;gap:9px !important;}
+.tv-sym-title svg{width:17px !important;height:17px !important;}
+.tv-sym-count-pill{font:600 10.5px 'JetBrains Mono',monospace !important;padding:2px 7px !important;}
+.tv-sym-head .rp-close{width:30px !important;height:30px !important;font-size:14px !important;}
+.tv-sym-search-wrap{margin:0 20px 12px !important;height:42px !important;padding:0 13px !important;gap:9px !important;}
+.tv-sym-search-wrap svg{width:16px !important;height:16px !important;}
+.tv-sym-search-wrap input{font:500 14.5px 'Inter',sans-serif !important;}
+.tv-sym-cats{gap:6px !important;padding:0 20px 12px !important;}
+.tv-sym-cat{height:32px !important;padding:0 11px !important;font:600 12.5px 'Inter',sans-serif !important;border-radius:8px !important;gap:6px !important;}
+.tv-sym-cat img{height:15px !important;}
+.tv-sym-thead{grid-template-columns:28px minmax(210px,1fr) 130px 88px 118px !important;gap:10px !important;padding:8px 20px !important;font:600 10px 'JetBrains Mono',monospace !important;}
+.tv-sym-list{padding:5px 10px 10px !important;}
+.tv-sym-row{grid-template-columns:28px minmax(210px,1fr) 130px 88px 118px !important;gap:10px !important;padding:6px 10px !important;min-height:52px !important;border-radius:9px !important;}
+.tv-sym-star{font-size:17px !important;}
+.tv-sym-main{gap:11px !important;}
+.tv-sym-avatar{width:34px !important;height:34px !important;border-radius:9px !important;font:700 10px 'Inter',sans-serif !important;}
+.tv-sym-pair-line{gap:7px !important;}
+.tv-sym-ticker{font:600 14.5px 'Inter',sans-serif !important;}
+.tv-sym-type{font:600 9px 'JetBrains Mono',monospace !important;padding:1px 5px !important;}
+.tv-sym-desc{font:400 12px 'Inter',sans-serif !important;margin-top:2px !important;}
+.tv-sym-price{font:500 14px 'JetBrains Mono',monospace !important;}
+.tv-sym-chg{font:600 13px 'JetBrains Mono',monospace !important;}
+.tv-ex-pill{padding:3px 7px 3px 5px !important;font:600 10px 'JetBrains Mono',monospace !important;gap:5px !important;border-radius:5px !important;}
+.tv-ex-pill img{height:14px !important;}
+.tv-sym-foot{padding:10px 20px !important;font:500 11.5px 'Inter',sans-serif !important;gap:12px !important;min-height:38px;}
+.tv-sym-foot kbd{font:600 9.5px 'JetBrains Mono',monospace !important;padding:1px 5px !important;}
+.tv-sym-foot>div:last-child img{height:14px !important;}
+
+/* ============================================================
+   TV SCALE PASS — ukuran tulisan/ikon chrome disamakan dgn skala TradingView
+   ============================================================ */
+.topbar{height:52px !important;min-height:52px !important;padding:0 10px !important;gap:6px !important;}
+.topbar .tn-logo-img{height:23px !important;}
+.topbar .sym-trigger-btn{height:32px !important;padding:0 7px !important;gap:6px !important;font-size:15px !important;}
+.topbar .sym-trigger-btn #symTriggerName{font:700 15px 'Inter',sans-serif !important;}
+.topbar .tb-btn{height:32px !important;padding:0 10px !important;font-size:13.5px !important;border-radius:8px !important;}
+.topbar .tb-btn svg{width:17px !important;height:17px !important;}
+.topbar .tf-strip .tb-btn{min-width:34px !important;height:30px !important;font-size:13.5px !important;padding:0 8px !important;}
+.topbar .icon-btn{width:32px !important;height:32px !important;}
+.topbar .icon-btn svg{width:18px !important;height:18px !important;}
+.topbar .btn-tradenata,.topbar .btn-bt-toggle{height:34px !important;padding:0 15px !important;font-size:13.5px !important;border-radius:9px !important;}
+.topbar .sym-src-badge,.topbar .bt-live-badge{font-size:10px !important;}
+/* tab chart */
+#chartTabs .ctab{height:34px !important;font-size:13px !important;padding:0 10px 0 11px !important;gap:7px !important;}
+#chartTabs .ctab-add{width:34px !important;height:34px !important;}
+/* HUD */
+.hud-card{top:12px !important;left:16px !important;gap:3px !important;}
+.hud-sym{font-size:17px !important;}
+.hud-tf-tag{font-size:13.5px !important;}
+.hud-time{font-size:12px !important;}
+.hud-delta{font-size:13.5px !important;}
+.hud-metrics{font-size:13px !important;gap:12px !important;}
+#indLegendStack .ind-chip,.hud-card .ind-chip{font-size:12.5px !important;}
+/* rail kiri */
+.draw-rail{width:50px !important;min-width:50px !important;padding:7px 5px !important;gap:4px !important;}
+.draw-rail .tv-tool-btn,.draw-rail .ds-icon-btn{width:40px !important;height:40px !important;border-radius:11px !important;padding:0 !important;}
+.draw-rail .tv-tool-btn svg,.draw-rail .ds-icon-btn svg{width:20px !important;height:20px !important;}
+/* caret flyout di pojok kanan-bawah tetap kecil (sebelumnya ikut membesar 20px → menabrak ikon) */
+.draw-rail .tv-fly-caret{width:15px !important;height:15px !important;border-radius:4px !important;padding:0 !important;right:-1px !important;bottom:0 !important;opacity:.55;}
+.draw-rail .tv-fly-caret svg{width:7px !important;height:7px !important;}
+.draw-rail .tv-grp-wrap:hover .tv-fly-caret{opacity:1;}
+/* fav bar */
+.tv-fav-bar{padding:4px 7px !important;border-radius:12px !important;gap:3px !important;left:62px;bottom:46px;}
+.tv-fav-bar .tv-fav-btn{width:34px !important;height:34px !important;border-radius:9px !important;}
+.tv-fav-bar .tv-fav-btn svg{width:19px !important;height:19px !important;}
+.tv-fav-bar .tv-drag-grip{font-size:15px !important;}
+/* footer/statusbar */
+.statusbar{height:40px !important;padding:0 12px !important;}
+.statusbar #tnTopTools{height:32px !important;gap:3px !important;}
+.statusbar #tnTopTools .tn-pill,.statusbar #tnTopTools #tnAlertBtn{width:30px !important;height:30px !important;border-radius:8px !important;}
+.statusbar #tnTopTools .tn-pill svg,.statusbar #tnTopTools #tnAlertBtn svg{width:17px !important;height:17px !important;}
+.statusbar #tnTopTools #xauLiveBtn{height:30px !important;padding:0 9px !important;font-size:13px !important;border-radius:8px !important;}
+.statusbar #tnTopTools .tn-seg{height:30px !important;}
+.statusbar #tnTopTools .tn-seg-b{height:26px !important;padding:0 7px !important;font-size:12px !important;}
+.statusbar #tnTopTools #pfToggleBtn{height:30px !important;padding:0 11px !important;font-size:13px !important;border-radius:8px !important;}
+.statusbar #tnTopTools #pfToggleBtn svg{width:16px !important;height:16px !important;}
+.statusbar .pine-footer-btn{height:30px !important;padding:0 11px !important;font-size:13px !important;}
+.statusbar .pine-footer-btn svg{width:16px !important;height:16px !important;}
+.statusbar .pine-footer-btn span{font:600 13px 'Inter',sans-serif !important;}
+.statusbar .micro-btn{height:30px !important;padding:0 11px !important;font-size:12.5px !important;}
+#liveClockTxt{font-size:13px !important;}
+#tnStatusSessions .tn-sess{font-size:11.5px !important;}
+#tnStatusSessions{height:30px !important;}
+
+/* ============================================================
+   PINE EDITOR — tampilan ala TradingView (gutter rapi + syntax highlight)
+   ============================================================ */
+.pine-dock{height:300px !important;}
+.pine-editor-wrap{position:relative;}
+.pine-code-wrap{position:relative;flex:1 1 auto;min-width:0;height:100%;display:flex;}
+.pine-gutter{white-space:pre !important;font-family:'JetBrains Mono',monospace !important;font-size:13px !important;line-height:20px !important;padding:10px 10px 10px 0 !important;width:46px !important;overflow:hidden !important;color:#5c677d !important;background:#080c15 !important;}
+.pine-textarea{position:relative !important;z-index:2 !important;font-family:'JetBrains Mono',monospace !important;font-size:13px !important;line-height:20px !important;padding:10px 14px !important;white-space:pre !important;color:transparent !important;caret-color:#e6edf6 !important;background:transparent !important;overflow:auto !important;tab-size:4 !important;}
+body.light .pine-textarea{caret-color:#0f172a !important;}
+.pine-textarea::selection{background:rgba(49,199,232,.28) !important;}
+.pine-highlight{position:absolute !important;inset:0 !important;margin:0 !important;padding:10px 14px !important;font-family:'JetBrains Mono',monospace !important;font-size:13px !important;line-height:20px !important;white-space:pre !important;overflow:hidden !important;pointer-events:none !important;z-index:1 !important;color:#cbd5e1 !important;tab-size:4 !important;}
+.pine-highlight .t-k{color:#c792ea;}
+.pine-highlight .t-ns,.pine-highlight .t-fn{color:#82aaff;}
+.pine-highlight .t-s{color:#c3e88d;}
+.pine-highlight .t-c{color:#5c677d;font-style:italic;}
+.pine-highlight .t-n{color:#f78c6c;}
+.pine-highlight .t-o{color:#89ddff;}
+.pine-head{height:40px !important;}
+.pine-console{font-size:12px !important;}
+
+/* HUD legend diberi plat gelap transparan supaya tidak 'numpuk' dengan candle di belakangnya */
+.hud-card{background:rgba(5,9,18,.78) !important;border-radius:9px !important;padding:6px 10px !important;
+  -webkit-backdrop-filter:none !important;backdrop-filter:none !important;box-shadow:0 2px 10px rgba(0,0,0,.35) !important;border:1px solid rgba(255,255,255,.05) !important;}
+body.light .hud-card{background:rgba(255,255,255,.88) !important;}
+/* fav bar default di kanan-atas area chart (tidak lagi menimpa sub-pane oscillator di bawah) */
+.tv-fav-bar{left:auto;bottom:auto;right:112px;top:46px;}
+
+/* ============================================================
+   PINE TABLES + highlight scroll presisi
+   ============================================================ */
+.pine-highlight{scrollbar-width:none;}
+.pine-highlight code{display:block;font:inherit;line-height:inherit;white-space:pre;tab-size:4;will-change:transform;}
+#pineTablesOv{position:absolute;inset:0;pointer-events:none;z-index:13;}
+.pine-table{position:absolute;border:1px solid rgba(255,255,255,.10);border-radius:4px;background:rgba(8,12,22,.82);
+  font-family:'JetBrains Mono','Inter',monospace;font-size:11px;color:#cbd5e1;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.45);}
+.pine-table .pt-row{display:flex;}
+.pine-table .pt-cell{padding:3px 8px;white-space:nowrap;flex:1 1 auto;}
+.pine-table.pt-top_right{right:74px;top:100px;}
+.pine-table.pt-top_left{left:58px;top:190px;}
+.pine-table.pt-top_center{left:50%;top:98px;transform:translateX(-50%);}
+.pine-table.pt-middle_right{right:98px;top:50%;transform:translateY(-50%);}
+.pine-table.pt-middle_left{left:58px;top:50%;transform:translateY(-50%);}
+.pine-table.pt-middle_center{left:50%;top:50%;transform:translate(-50%,-50%);}
+.pine-table.pt-bottom_right{right:98px;bottom:52px;}
+.pine-table.pt-bottom_left{left:58px;bottom:52px;}
+.pine-table.pt-bottom_center{left:50%;bottom:52px;transform:translateX(-50%);}
+
+/* textarea Pine: JANGAN pernah soft-wrap (bikin baris overlay tidak sinkron saat paste baris panjang) */
+.pine-textarea{white-space:pre !important;overflow-wrap:normal !important;word-break:normal !important;overflow-x:auto !important;overflow-y:auto !important;letter-spacing:0 !important;word-spacing:0 !important;}
+.pine-highlight{white-space:pre !important;letter-spacing:0 !important;word-spacing:0 !important;}
+.pine-highlight code{letter-spacing:0 !important;word-spacing:0 !important;}
+
+/* ============================================================
+   PINE EDITOR → PANEL KANAN FULL-HEIGHT ala TradingView
+   ============================================================ */
+#pineDock{position:fixed !important;top:0 !important;right:0 !important;bottom:0 !important;width:clamp(380px, 42vw, 720px) !important;height:100vh !important;
+  z-index:9000 !important;border-top:none !important;border-left:1px solid rgba(255,255,255,.08) !important;box-shadow:-14px 0 40px rgba(0,0,0,.55) !important;display:none;flex-direction:column;}
+#pineDock.open{display:flex !important;}
+body.pine-side-open .workspace{padding-right:clamp(380px, 42vw, 720px) !important;box-sizing:border-box;}
+body.pine-side-open .workspace,body.pine-side-open .chart-stage{min-width:0 !important;}
+body.pine-side-open .statusbar{padding-right:clamp(380px, 42vw, 720px) !important;box-sizing:border-box;}
+.pine-head{height:46px !important;padding:0 12px !important;background:#0d1320 !important;}
+.pine-console{height:32px !important;font-size:12px !important;}
+.pine-editor-wrap{flex:1 1 auto !important;min-height:0 !important;}
+.pine-gutter{width:52px !important;padding-top:12px !important;}
+.pine-textarea,.pine-highlight{padding-top:12px !important;}
+/* saat panel kanan terbuka, tombol Pine tetap terlihat */
+
+/* panel Pine terbuka: topbar ikut mode ringkas (walau viewport lebar) supaya tidak tumpuk */
+body.pine-side-open .topbar{padding:0 6px !important;gap:4px !important;}
+body.pine-side-open .topbar .tb-sep{display:none !important;}
+body.pine-side-open .topbar-left{flex:1 1 auto !important;overflow:hidden !important;min-width:0 !important;}
+body.pine-side-open .topbar #chartTypeLbl,
+body.pine-side-open .topbar #dateJumpCapsule,
+body.pine-side-open .topbar #tzWrap,
+body.pine-side-open .topbar .layout-sel,
+body.pine-side-open .topbar #symSrcBadge,
+body.pine-side-open .topbar #btLiveBadge,
+body.pine-side-open .topbar .sym-kbd-slash{display:none !important;}
+body.pine-side-open .topbar .tf-strip{flex:1 1 auto !important;min-width:0 !important;}
+body.pine-side-open .topbar .tf-strip .tb-btn{font-size:12.5px !important;padding:0 6px !important;min-width:28px !important;}
+body.pine-side-open .topbar #indPopBtn,body.pine-side-open .topbar #replayToggleBtn,body.pine-side-open .topbar #chartTypeBtn{width:30px !important;padding:0 !important;font-size:0 !important;}
+body.pine-side-open .topbar #indPopBtn svg,body.pine-side-open .topbar #chartTypeBtn svg,body.pine-side-open .topbar #replayToggleBtn svg{width:16px !important;height:16px !important;}
+body.pine-side-open .topbar .icon-btn{width:30px !important;height:30px !important;}
+body.pine-side-open .topbar .btn-tradenata,body.pine-side-open .topbar .btn-bt-toggle{height:30px !important;padding:0 9px !important;font-size:12px !important;}
+/* header Pine: jangan wrap */
+.pine-head{white-space:nowrap !important;overflow:hidden;}
+.pine-head-l{flex-wrap:nowrap !important;overflow:hidden !important;flex:1 1 auto;min-width:0;}
+.pine-head-l > span{white-space:nowrap !important;flex:0 0 auto;}
+.pine-head-l #pineNewBtn{flex:0 0 auto;}
+.pine-title-inp{width:132px !important;min-width:0 !important;flex:0 1 132px;}
+.pine-tpl-sel{width:150px !important;flex:0 0 150px;}
+.pine-head-r{flex:0 0 auto !important;gap:6px !important;}
+.pine-head-r .pill-btn,.pine-head-r .btn-tradenata{padding:4px 9px !important;font-size:12px !important;white-space:nowrap;}
+.pine-head-r .rp-close{width:26px !important;height:26px !important;}
+
+.hud-card .hud-metrics{flex-wrap:nowrap !important;overflow:hidden !important;white-space:nowrap !important;}
+.hud-card{max-width:calc(100% - 96px) !important;}
+
+/* ===== PARITAS TRADINGVIEW — chrome terang (body.light) ===== */
+body.light .topbar{background:#ffffff !important;border-bottom:1px solid #e0e3eb !important;box-shadow:none !important;}
+body.light .topbar .tb-btn,body.light .topbar .tf-strip .tb-btn,body.light .topbar .icon-btn,body.light .topbar .btn-tradenata,body.light .topbar .btn-bt-toggle,body.light .topbar #chartTypeBtn,body.light .topbar #indPopBtn,body.light .topbar #replayToggleBtn,body.light .topbar .layout-sel,body.light .topbar #dateJumpCapsule,body.light .topbar #tzWrap{color:#131722 !important;background:transparent !important;border-color:#e0e3eb !important;}
+body.light .topbar .tb-btn:hover,body.light .topbar .icon-btn:hover{background:#f0f3fa !important;}
+body.light .topbar .tb-btn.active{background:#e0e3eb !important;color:#131722 !important;}
+body.light .statusbar{background:#ffffff !important;border-top:1px solid #e0e3eb !important;color:#787b86 !important;}
+body.light .statusbar button,body.light .statusbar .st-item{color:#787b86 !important;}
+body.light .statusbar button:hover{background:#f0f3fa !important;color:#131722 !important;}
+body.light .draw-rail{background:#ffffff !important;border-right:1px solid #e0e3eb !important;}
+body.light .draw-rail .tv-tool-btn,body.light .draw-rail button{color:#131722 !important;}
+body.light .draw-rail .tv-tool-btn:hover,body.light .draw-rail .tv-tool-btn.active{background:#e0e3eb !important;}
+body.light .draw-rail .tv-fly-caret{color:#787b86 !important;}
+body.light .hud-card{background:rgba(255,255,255,.9) !important;border:1px solid rgba(19,23,34,.06) !important;box-shadow:0 1px 5px rgba(19,23,34,.06) !important;}
+body.light .hud-card,body.light .hud-card *{color:#131722 !important;text-shadow:none !important;}
+body.light .hud-card .hud-muted,body.light .hud-card .hud-src{color:#787b86 !important;}
+body.light .tb-popover,body.light .tf-popover,body.light .tb-menu{background:#ffffff !important;border-color:#e0e3eb !important;color:#131722 !important;}
+body.light .tb-popover button,body.light .tf-popover button{color:#131722 !important;}
+body.light .brand-logo-txt,body.light .logo-txt{color:#131722 !important;}
+
+/* ===== DIALOG PENGATURAN INDIKATOR ALA TRADINGVIEW ===== */
+.ind-cfg-modal.tv-ind-modal{width:432px;max-width:92vw;max-height:88vh;background:#1e222d !important;border:1px solid #2a2e39 !important;border-radius:10px !important;box-shadow:0 18px 60px rgba(0,0,0,.6) !important;display:flex;flex-direction:column;overflow:hidden;color:#d1d4dc;font-family:'Inter',sans-serif;padding:0 !important;}
+body.light .ind-cfg-modal.tv-ind-modal{background:#ffffff !important;border-color:#e0e3eb !important;color:#131722;box-shadow:0 18px 60px rgba(19,23,34,.28) !important;}
+.tv-ind-modal .ind-modal-head{padding:14px 14px 6px 18px !important;border:0 !important;display:flex;align-items:center;justify-content:space-between;background:transparent !important;}
+.tv-ind-modal .ind-modal-title{font-size:16px;font-weight:600;letter-spacing:.01em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:330px;}
+body.light .tv-ind-modal .ind-modal-title{color:#131722;}
+.tv-ind-hbtns{display:flex;gap:4px;}
+.ind-hbtn{width:28px;height:28px;border-radius:6px;border:0;background:transparent;color:#9598a1;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;}
+.ind-hbtn:hover{background:rgba(255,255,255,.08);color:#fff;}
+body.light .ind-hbtn:hover{background:#f0f3fa;color:#131722;}
+.tv-ind-tabs{display:flex;gap:2px;padding:0 14px;border-bottom:1px solid rgba(255,255,255,.08);flex:0 0 auto;}
+body.light .tv-ind-tabs{border-color:#e0e3eb;}
+.tv-ind-tabs button{background:transparent;border:0;color:#9598a1;font:600 13px 'Inter',sans-serif;padding:9px 12px;cursor:pointer;border-bottom:2px solid transparent;}
+.tv-ind-tabs button:hover{color:#d1d4dc;}
+.tv-ind-tabs button.on{color:#fff;border-bottom-color:#fff;}
+body.light .tv-ind-tabs button{color:#787b86;}
+body.light .tv-ind-tabs button.on{color:#131722;border-bottom-color:#131722;}
+.tv-ind-body{padding:10px 18px 8px !important;overflow-y:auto;display:flex;flex-direction:column;gap:1px;min-height:170px;max-height:52vh;}
+.tv-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px;}
+.tv-row-lbl{font-size:13px;color:#d1d4dc;flex:1 1 auto;}
+body.light .tv-row-lbl{color:#131722;}
+.tv-row-ctrl{display:flex;align-items:center;gap:6px;flex:0 0 auto;}
+.tv-sec{font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:#787b86;margin:12px 0 4px;}
+.tv-input{height:28px;border-radius:6px;border:1px solid #363a45;background:#2a2e39;color:#d1d4dc;font:500 13px 'Inter',sans-serif;padding:0 8px;outline:none;}
+body.light .tv-input{background:#fff;border-color:#e0e3eb;color:#131722;}
+.tv-num{width:112px;} .tv-w{width:62px;} .tv-w2{width:94px;}
+.tv-color{width:30px;height:24px;padding:0;border:1px solid #363a45;border-radius:6px;background:#2a2e39;cursor:pointer;}
+body.light .tv-color{border-color:#e0e3eb;}
+.tv-check{width:18px;height:18px;border-radius:3px;border:1px solid #5d606b;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:transparent;background:transparent;flex:0 0 auto;}
+.tv-check.on{background:#2962ff;border-color:#2962ff;color:#fff;}
+body.light .tv-check{border-color:#b2b5be;}
+.tv-note{font-size:13px;color:#9598a1;padding:8px 0;}
+.tv-val{font-size:13px;color:#9598a1;text-align:right;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+body.light .tv-val{color:#787b86;}
+.tv-ind-foot{display:flex;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid rgba(255,255,255,.08);flex:0 0 auto;}
+body.light .tv-ind-foot{border-color:#e0e3eb;}
+.tv-ind-def{background:transparent;border:0;color:#9598a1;font:500 13px 'Inter',sans-serif;cursor:pointer;padding:6px 8px;border-radius:6px;}
+.tv-ind-def:hover{background:rgba(255,255,255,.08);color:#fff;}
+.tv-ind-cancel{height:34px;padding:0 16px;border-radius:8px;border:1px solid #5d606b;background:transparent;color:#d1d4dc;font:600 13px 'Inter',sans-serif;cursor:pointer;}
+.tv-ind-cancel:hover{border-color:#9598a1;}
+.tv-ind-ok{height:34px;padding:0 20px;border-radius:8px;border:0;background:#fff;color:#131722;font:700 13px 'Inter',sans-serif;cursor:pointer;}
+.tv-ind-ok:hover{background:#f0f3fa;}
+body.light .tv-ind-cancel{border-color:#b2b5be;color:#131722;}
+body.light .tv-ind-ok{background:#131722;color:#fff;}
+
+/* ===== TABEL PINE (BIAS HARIAN dll) — grid kolom tetap seperti TradingView ===== */
+.pine-table{padding:0 !important;border-radius:2px !important;overflow:hidden;background:#2a2e39 !important;border:1px solid rgba(255,255,255,.16) !important;box-shadow:0 2px 10px rgba(0,0,0,.35);}
+body.light .pine-table{border-color:rgba(19,23,34,.18) !important;box-shadow:0 2px 10px rgba(19,23,34,.18);}
+.pine-table .pt-row{display:grid !important;grid-template-columns:repeat(var(--pt-cols,2),minmax(0,1fr)) !important;}
+.pine-table .pt-cell{flex:none !important;min-width:0 !important;padding:4px 8px !important;font:600 12.5px 'Inter',sans-serif !important;letter-spacing:0;white-space:nowrap;text-align:center;text-shadow:none !important;line-height:1.3;box-sizing:border-box;border-right:1px solid rgba(255,255,255,.10);border-bottom:1px solid rgba(255,255,255,.10);}
+body.light .pine-table .pt-cell{border-color:rgba(0,0,0,.14);}
+.pine-table .pt-cell:last-child{border-right:0 !important;}
+.pine-table .pt-row:last-child .pt-cell{border-bottom:0 !important;}
+
+/* Inputs tab: grup + input inline + select */
+.tv-group{display:flex;align-items:center;gap:6px;font:600 13px 'Inter',sans-serif;color:#d1d4dc;margin:12px 0 2px;padding-top:9px;border-top:1px solid rgba(255,255,255,.07);}
+.tv-group:first-child{border-top:0;margin-top:0;padding-top:2px;}
+.tv-group-caret{font-size:10px;color:#787b86;}
+body.light .tv-group{color:#131722;border-color:#e0e3eb;}
+.tv-input.tv-sel,.tv-input.tv-txt{width:176px;appearance:auto;}
+.tv-inline-row{align-items:flex-start !important;}
+.tv-inline-lbl{display:none;}
+.tv-inline-ctrls{display:flex;gap:14px;justify-content:flex-end;flex:1 1 auto;flex-wrap:wrap;}
+.tv-inline-item{display:flex;flex-direction:column;gap:3px;align-items:flex-start;}
+.tv-inline-cap{font-size:11px;color:#787b86;white-space:nowrap;}
+.tv-ind-body{max-height:56vh;}
+
+/* ===== DAFTAR INDIKATOR ala TRADINGVIEW (kiri-atas, collapse chevron + jumlah) ===== */
+.hud-card{overflow:visible !important;}
+#indLegendStack{display:flex !important;flex-direction:column;gap:0 !important;margin-top:5px;white-space:normal !important;max-width:min(64vw,780px);}
+.tv-ind-head{display:flex;align-items:center;height:18px;}
+.tv-ind-collapse{display:inline-flex;align-items:center;gap:4px;background:transparent;border:0;color:#787b86;font:600 11px 'JetBrains Mono',monospace;cursor:pointer;padding:0 2px;border-radius:4px;}
+.tv-ind-collapse:hover{color:#d1d4dc;}
+.tv-chev{display:inline-block;font-size:14px;line-height:1;transition:transform .15s ease;}
+.tv-chev.collapsed{transform:rotate(-90deg);}
+.tv-ind-body{display:flex;flex-direction:column;gap:0;max-height:42vh;overflow-y:auto;scrollbar-width:thin;}
+.tv-ind-row{display:flex;align-items:center;gap:8px;height:22px;font:500 12px 'Inter',sans-serif;color:#d1d4dc;white-space:nowrap;overflow:hidden;text-shadow:0 1px 3px rgba(0,0,0,.8);}
+.tv-ind-row.is-hidden{opacity:.42;}
+.tv-ind-row:hover{background:rgba(255,255,255,.04);border-radius:3px;}
+.tv-ind-name{font-weight:600;flex:0 0 auto;max-width:230px;overflow:hidden;text-overflow:ellipsis;}
+.tv-ind-vals{flex:0 0 auto;font:500 11.5px 'JetBrains Mono',monospace;display:inline-flex;gap:6px;}
+.tv-ind-params{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#787b86;font:400 11.5px 'Inter',sans-serif;text-shadow:none;}
+.tv-ind-acts{margin-left:auto;display:inline-flex;gap:1px;flex:0 0 auto;opacity:.8;}
+.tv-ind-row:hover .tv-ind-acts{opacity:1;}
+.tv-ind-ico{width:22px;height:20px;border:0;background:transparent;color:#9598a1;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;font-size:12px;line-height:1;}
+.tv-ind-ico:hover{background:rgba(255,255,255,.10);color:#fff;}
+.tv-ind-row.is-hidden .tv-ind-eye{color:#d1d4dc;}
+body.light .tv-ind-row{color:#131722;text-shadow:0 1px 2px rgba(255,255,255,.85);}
+body.light .tv-ind-params{color:#787b86;text-shadow:none;}
+body.light .tv-ind-ico{color:#787b86;}
+body.light .tv-ind-ico:hover{background:#f0f3fa;color:#131722;}
+body.light .tv-ind-collapse{color:#787b86;}
+body.light .tv-ind-collapse:hover{color:#131722;}
+body.light .tv-ind-row:hover{background:rgba(19,23,34,.04);}
+
+/* Overlay kanan (tabel Pine dll) mengikuti lebar sumbu harga dinamis (mis. saat mata uang IDR) */
+.pine-table.pt-top_right{right:calc(var(--tn-axis-w,72px) + 10px) !important;}
+.pine-table.pt-middle_right{right:calc(var(--tn-axis-w,72px) + 12px) !important;}
+.pine-table.pt-bottom_right{right:calc(var(--tn-axis-w,72px) + 12px) !important;}
+.pine-table.pt-top_left{left:calc(var(--tn-rail-w,48px) + 10px) !important;}
+.pine-table.pt-middle_left{left:calc(var(--tn-rail-w,48px) + 10px) !important;}
+.pine-table.pt-bottom_left{left:calc(var(--tn-rail-w,48px) + 10px) !important;}
+
+/* ===== HUD & DAFTAR INDIKATOR: BORDERLESS (tanpa kotak/panel, seperti TradingView) ===== */
+.hud-card, body.light .hud-card{
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+  padding:0 !important;
+  border-radius:0 !important;
+}
+#indLegendStack, .ind-legend-stack{background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 !important;}
+.tv-ind-row{background:transparent !important;}
+.tv-ind-row:hover{background:rgba(255,255,255,.06) !important;}
+body.light .tv-ind-row:hover{background:rgba(19,23,34,.05) !important;}
+.hud-card .hud-sym, .hud-card .hud-metrics{text-shadow:0 1px 3px rgba(0,0,0,.85);}
+body.light .hud-card .hud-sym, body.light .hud-card .hud-metrics{text-shadow:0 1px 2px rgba(255,255,255,.92);}
+
+/* ===== TF DROPDOWN TIDAK BOLEH TERPOTONG overflow container ===== */
+.tf-strip{overflow:visible !important;flex-wrap:wrap;row-gap:2px;}
+.topbar-left,body.pine-side-open .topbar-left{overflow:visible !important;}
+.tb-pop-wrap{position:relative;}
+#tfMorePopover,.tb-popover{position:absolute;z-index:99999 !important;}
+#tfMorePopover{top:calc(100% + 8px) !important;left:0 !important;max-height:min(70vh,560px);overflow-y:auto;}
+body.pine-side-open #tfMorePopover{z-index:100000 !important;}

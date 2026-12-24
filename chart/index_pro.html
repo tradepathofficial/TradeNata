@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TradeNata · XAUUSD Pro Chart (2006–2026)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/vendor/klinecharts-pro.css" />
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden;
+    background: #05070d;
+    color: #e6edf7;
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body.light { background: #f3f5f9; color: #0f172a; }
+
+  .app-shell {
+    display: flex; flex-direction: column;
+    width: 100vw; height: 100vh;
+    background:
+      radial-gradient(1100px 480px at 12% -10%, rgba(49,199,232,.10), transparent 60%),
+      radial-gradient(900px 420px at 96% -20%, rgba(139,92,246,.10), transparent 55%),
+      #05070d;
+  }
+  body.light .app-shell {
+    background:
+      radial-gradient(1100px 480px at 12% -10%, rgba(49,199,232,.10), transparent 60%),
+      radial-gradient(900px 420px at 96% -20%, rgba(139,92,246,.08), transparent 55%),
+      #f3f5f9;
+  }
+
+  /* ===== Top header ===== */
+  .top-head {
+    height: 52px; flex-shrink: 0;
+    display: flex; align-items: center; gap: 12px;
+    padding: 0 16px;
+    background: rgba(8, 11, 19, 0.78);
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    z-index: 30;
+  }
+  body.light .top-head { background: rgba(255,255,255,.82); border-bottom-color: rgba(15,23,42,.08); }
+
+  .brand { display: inline-flex; align-items: center; gap: 10px; font-family: 'Outfit', 'Inter', sans-serif; font-weight: 800; font-size: 17.5px; letter-spacing: .2px; color: #f3f7ff; user-select: none; }
+  body.light .brand { color: #0f172a; }
+  .brand b { color: #31c7e8; font-weight: 800; }
+  .brand .mark {
+    width: 27px; height: 27px; border-radius: 9px;
+    background: linear-gradient(135deg, #31c7e8 0%, #2563eb 100%);
+    display: grid; place-items: center;
+    box-shadow: 0 0 18px rgba(49,199,232,.45), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .v-sep { width: 1px; height: 22px; background: rgba(255,255,255,.09); margin: 0 2px; }
+  body.light .v-sep { background: rgba(15,23,42,.1); }
+
+  .sym-chip {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 6px 12px; border-radius: 11px;
+    background: rgba(255,255,255,.045);
+    border: 1px solid rgba(255,255,255,.07);
+    font-weight: 600; font-size: 13px; color: #e2e8f0;
+  }
+  body.light .sym-chip { background: rgba(15,23,42,.04); border-color: rgba(15,23,42,.08); color: #1e293b; }
+  .sym-chip .dot { width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; box-shadow: 0 0 10px #f59e0b; }
+  .badge-20y {
+    font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 700; letter-spacing: .5px;
+    padding: 2px 7px; border-radius: 999px;
+    background: rgba(49,199,232,.12); color: #7de3f4;
+    border: 1px solid rgba(49,199,232,.22);
+  }
+  .hv-note { font-size: 11.5px; color: #6f7f96; font-weight: 500; }
+  .head-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .clock { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: #7b8aa3; margin-right: 4px; }
+
+  .hbtn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 32px; padding: 0 12px; border-radius: 9px;
+    background: rgba(255,255,255,.045);
+    border: 1px solid rgba(255,255,255,.08);
+    color: #cbd5e1; font: 600 12px 'Inter', sans-serif; text-decoration: none;
+    cursor: pointer; transition: background .13s ease, color .13s ease, border-color .13s ease;
+  }
+  .hbtn:hover { background: rgba(49,199,232,.12); color: #e0f7ff; border-color: rgba(49,199,232,.35); }
+  body.light .hbtn { background: rgba(15,23,42,.04); border-color: rgba(15,23,42,.1); color: #334155; }
+  .hbtn.icon { width: 32px; padding: 0; }
+
+  /* ===== Chart container ===== */
+  .chart-wrap { position: relative; flex: 1; min-height: 0; padding: 10px 12px 12px; }
+  #chart {
+    width: 100%; height: 100%;
+    border-radius: 16px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,.07);
+    box-shadow: 0 22px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.02) inset;
+    background: rgba(8,11,19,.55);
+  }
+  body.light #chart { border-color: rgba(15,23,42,.08); box-shadow: 0 18px 46px rgba(15,23,42,.14); background: rgba(255,255,255,.6); }
+
+  /* ===== KLineChart Pro theme overrides (modern soft dark) ===== */
+  .klinecharts-pro {
+    height: 100% !important;
+    background: transparent !important;
+    --klinecharts-pro-background-color: transparent;
+    --klinecharts-pro-popover-background-color: #111726;
+    --klinecharts-pro-text-color: #dbe4f0;
+    --klinecharts-pro-text-second-color: #8191a7;
+    --klinecharts-pro-border-color: rgba(255,255,255,.07);
+    --klinecharts-pro-primary-color: #31c7e8;
+    --klinecharts-pro-hover-background-color: rgba(49,199,232,.12);
+    --klinecharts-pro-selected-color: rgba(49,199,232,.18);
+  }
+  .klinecharts-pro[data-theme=dark] {
+    --klinecharts-pro-popover-background-color: #111726;
+    --klinecharts-pro-background-color: transparent;
+    --klinecharts-pro-text-color: #dbe4f0;
+    --klinecharts-pro-text-second-color: #8191a7;
+    --klinecharts-pro-border-color: rgba(255,255,255,.07);
+    --klinecharts-pro-hover-background-color: rgba(49,199,232,.12);
+    --klinecharts-pro-selected-color: rgba(49,199,232,.18);
+  }
+  body.light .klinecharts-pro, body.light .klinecharts-pro[data-theme=light] {
+    --klinecharts-pro-background-color: transparent;
+    --klinecharts-pro-popover-background-color: #ffffff;
+    --klinecharts-pro-text-color: #0f172a;
+    --klinecharts-pro-text-second-color: #64748b;
+    --klinecharts-pro-border-color: rgba(15,23,42,.09);
+    --klinecharts-pro-primary-color: #0ea5c4;
+    --klinecharts-pro-hover-background-color: rgba(14,165,196,.10);
+    --klinecharts-pro-selected-color: rgba(14,165,196,.14);
+  }
+  .klinecharts-pro .klinecharts-pro-period-bar {
+    background: rgba(8, 12, 20, 0.35);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    height: 42px;
+    padding: 0 6px;
+  }
+  body.light .klinecharts-pro .klinecharts-pro-period-bar { background: rgba(255,255,255,.45); }
+  .klinecharts-pro .klinecharts-pro-period-bar .item.period { font-size: 12.5px; margin: 0 1px; padding: 2px 6px; }
+  .klinecharts-pro .klinecharts-pro-period-bar .item.tools { padding: 0 9px; margin-left: 4px; font-size: 0; }
+  .klinecharts-pro .klinecharts-pro-period-bar .item.tools span { display: none; }
+  .klinecharts-pro .klinecharts-pro-drawing-bar { width: 54px; background: rgba(8,12,20,.25); }
+  body.light .klinecharts-pro .klinecharts-pro-drawing-bar { background: rgba(255,255,255,.35); }
+  .klinecharts-pro .klinecharts-pro-modal { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); background: rgba(2,6,16,.55); }
+  .klinecharts-pro .klinecharts-pro-button { border-radius: 9px; font-weight: 600; }
+  .klinecharts-pro ::-webkit-scrollbar { width: 8px; height: 8px; }
+  .klinecharts-pro ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 8px; }
+
+  /* ===== Pine Studio dock ===== */
+  .pine-dock {
+    position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 35;
+    display: none; flex-direction: column;
+    border-radius: 16px; overflow: hidden;
+    background: rgba(9, 12, 20, 0.92);
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    border: 1px solid rgba(255,255,255,.09);
+    box-shadow: 0 26px 70px rgba(0,0,0,.6);
+  }
+  .pine-dock.open { display: flex; }
+  .pine-head { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,.07); }
+  .pine-title { font: 700 13px 'Outfit','Inter',sans-serif; color: #e8f0fb; display: flex; align-items: baseline; gap: 8px; }
+  .pine-sub { font: 500 10.5px 'Inter',sans-serif; color: #7b8aa3; }
+  .pine-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .pine-select { height: 30px; border-radius: 9px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); color: #cbd5e1; font: 600 12px 'Inter',sans-serif; padding: 0 8px; outline: none; }
+  .pine-select option { background: #0d1320; color: #e2e8f0; }
+  .pine-btn { height: 30px; padding: 0 12px; border-radius: 9px; border: 1px solid rgba(49,199,232,.35); background: rgba(49,199,232,.14); color: #9eeaf8; font: 700 12px 'Inter',sans-serif; cursor: pointer; }
+  .pine-btn:hover { background: rgba(49,199,232,.24); color: #fff; }
+  .pine-x { width: 28px; height: 28px; border-radius: 8px; border: none; background: transparent; color: #7b8aa3; cursor: pointer; }
+  .pine-x:hover { background: rgba(255,255,255,.08); color: #fff; }
+  .pine-editor { width: 100%; height: 150px; resize: vertical; border: none; outline: none; background: rgba(3,6,12,.6); color: #dbe4f0; font: 500 12.5px/1.55 'JetBrains Mono', monospace; padding: 10px 14px; }
+  .pine-foot { display: flex; align-items: center; gap: 12px; padding: 6px 12px; border-top: 1px solid rgba(255,255,255,.06); }
+  .pine-status { font: 500 11px 'Inter',sans-serif; color: #7b8aa3; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pine-status.ok { color: #4ade80; }
+  .pine-status.err { color: #f87171; }
+  .pine-chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .pine-chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09); font: 600 11px 'Inter',sans-serif; color: #cbd5e1; }
+  .pine-chip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .pine-chip button { border: none; background: transparent; color: #7b8aa3; cursor: pointer; font-size: 11px; padding: 0 0 0 2px; }
+  .pine-chip button:hover { color: #f87171; }
+  body.light .pine-dock { background: rgba(255,255,255,.95); border-color: rgba(15,23,42,.1); }
+  body.light .pine-head { border-bottom-color: rgba(15,23,42,.08); }
+  body.light .pine-title { color: #0f172a; }
+  body.light .pine-editor { background: #f8fafc; color: #0f172a; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="top-head">
+    <div class="brand">
+      <span class="mark">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M4 6H20L17.5 9.5H13.5L10.5 19H6.8L9.8 9.5H4V6Z" fill="#ffffff"/></svg>
+      </span>
+      <span>trade<b>nata</b></span>
+    </div>
+    <div class="v-sep"></div>
+    <div class="sym-chip"><span class="dot"></span><span>XAUUSD</span><span class="badge-20y">MT5 20Y</span></div>
+    <span class="hv-note">Gold Spot · 2006–2026 · 23 timeframe</span>
+    <div class="head-right">
+      <span class="clock" id="clock">--:--:--</span>
+      <a class="hbtn" href="/index_legacy.html" title="Buka chart versi lama">Chart Klasik</a>
+      <button class="hbtn icon" id="pineBtn" title="Pine Studio — script indikator sendiri" aria-label="Pine Studio">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      </button>
+      <button class="hbtn icon" id="themeBtn" title="Ganti Dark / Light" aria-label="Ganti tema">
+        <svg id="themeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="chart-wrap">
+    <div id="chart"></div>
+
+    <section id="pineDock" class="pine-dock">
+      <div class="pine-head">
+        <div class="pine-title">Pine Studio <span class="pine-sub">mini Pine Script · TradeNata</span></div>
+        <div class="pine-actions">
+          <select id="pineTpl" class="pine-select" title="Contoh script"><option value="">Template…</option></select>
+          <button id="pineRunBtn" class="pine-btn" title="Jalankan script (Ctrl+Enter)">▶ Jalankan</button>
+          <button id="pineCloseBtn" class="pine-x" title="Tutup (Esc)">✕</button>
+        </div>
+      </div>
+      <textarea id="pineEditor" class="pine-editor" spellcheck="false" placeholder="//@version=5&#10;indicator(&quot;EMA&quot;, overlay=true)&#10;out = ta.ema(close, 20)&#10;plot(out, title=&quot;EMA 20&quot;, color=color.orange, linewidth=2)"></textarea>
+      <div class="pine-foot">
+        <span id="pineStatus" class="pine-status">Tulis script lalu klik Jalankan (Ctrl+Enter).</span>
+        <div id="pineChips" class="pine-chips"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="/vendor/klinecharts.min.js"></script>
+<script>
+/* Tangkap instance chart klinecharts asli yang dibuat oleh KLineChart Pro,
+   supaya bisa dipakai untuk custom indicator (Pine Script) & API lanjutan. */
+(function () {
+  var mod = window.klinecharts;
+  if (!mod || !mod.init) return;
+  var origInit = mod.init;
+  mod.init = function (container, options) {
+    var chart = origInit.call(mod, container, options);
+    try { window.__tnChart = chart; } catch (e) {}
+    return chart;
+  };
+})();
+</script>
+<script src="/vendor/klinecharts-pro.umd.js"></script>
+<script src="/pine-engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var Lib = window.klinechartspro;
+  if (!Lib) { document.getElementById('chart').textContent = 'Gagal memuat KLineChart Pro.'; return; }
+
+  var PERIODS = [
+    { multiplier: 1,  timespan: 'minute', text: '1m' },
+    { multiplier: 3,  timespan: 'minute', text: '3m' },
+    { multiplier: 5,  timespan: 'minute', text: '5m' },
+    { multiplier: 10, timespan: 'minute', text: '10m' },
+    { multiplier: 15, timespan: 'minute', text: '15m' },
+    { multiplier: 20, timespan: 'minute', text: '20m' },
+    { multiplier: 30, timespan: 'minute', text: '30m' },
+    { multiplier: 45, timespan: 'minute', text: '45m' },
+    { multiplier: 1,  timespan: 'hour',   text: '1h' },
+    { multiplier: 2,  timespan: 'hour',   text: '2h' },
+    { multiplier: 3,  timespan: 'hour',   text: '3h' },
+    { multiplier: 4,  timespan: 'hour',   text: '4h' },
+    { multiplier: 5,  timespan: 'hour',   text: '5h' },
+    { multiplier: 6,  timespan: 'hour',   text: '6h' },
+    { multiplier: 8,  timespan: 'hour',   text: '8h' },
+    { multiplier: 12, timespan: 'hour',   text: '12h' },
+    { multiplier: 1,  timespan: 'day',    text: '1D' },
+    { multiplier: 3,  timespan: 'day',    text: '3D' },
+    { multiplier: 1,  timespan: 'week',   text: '1W' },
+    { multiplier: 1,  timespan: 'month',  text: '1M' },
+    { multiplier: 3,  timespan: 'month',  text: '3M' },
+    { multiplier: 6,  timespan: 'month',  text: '6M' },
+    { multiplier: 12, timespan: 'month',  text: '12M' }
+  ];
+
+  var TF_BY_TEXT = {
+    '1m': 'M1', '3m': 'M3', '5m': 'M5', '10m': 'M10', '15m': 'M15', '20m': 'M20', '30m': 'M30', '45m': 'M45',
+    '1h': 'H1', '2h': 'H2', '3h': 'H3', '4h': 'H4', '5h': 'H5', '6h': 'H6', '8h': 'H8', '12h': 'H12',
+    '1D': 'D1', '3D': 'D3', '1W': 'W1', '1M': 'MN', '3M': 'MN3', '6M': 'MN6', '12M': 'MN12'
+  };
+
+  var SYMBOL = {
+    ticker: 'XAUUSD', name: 'Gold Spot / US Dollar', shortName: 'XAUUSD',
+    exchange: 'TRADENATA', market: 'COMMODITY',
+    pricePrecision: 2, volumePrecision: 0, priceCurrency: 'USD', type: 'commodity'
+  };
+
+  var datafeed = {
+    searchSymbols: function () { return Promise.resolve([SYMBOL]); },
+    getHistoryKLineData: function (symbol, period, from, to) {
+      var tf = TF_BY_TEXT[period && period.text] || 'D1';
+      var params = new URLSearchParams({ tf: tf, limit: '1500', dir: 'desc' });
+      if (to) params.set('to', String(Math.floor(to / 1000)));
+      return fetch('/api/candles?' + params.toString())
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          var rows = (data.candles || []).map(function (r) {
+            return { timestamp: r[0] * 1000, open: r[1], high: r[2], low: r[3], close: r[4], volume: r[5] };
+          });
+          rows.sort(function (a, b) { return a.timestamp - b.timestamp; });
+          if (from) rows = rows.filter(function (k) { return k.timestamp >= from; });
+          return rows;
+        })
+        .catch(function () { return []; });
+    },
+    subscribe: function () {},
+    unsubscribe: function () {}
+  };
+
+  var DARK_STYLES = {
+    grid: {
+      horizontal: { color: 'rgba(255,255,255,0.045)', style: 'solid', size: 1 },
+      vertical: { color: 'rgba(255,255,255,0.03)', style: 'solid', size: 1 }
+    },
+    separator: { color: 'rgba(255,255,255,0.06)' }
+  };
+
+  var chart = new Lib.KLineChartPro({
+    container: 'chart',
+    theme: 'dark',
+    locale: 'en-US',
+    timezone: 'Asia/Jakarta',
+    symbol: SYMBOL,
+    period: PERIODS[16],
+    periods: PERIODS,
+    mainIndicators: ['MA'],
+    subIndicators: ['VOL'],
+    watermark: 'TradeNata',
+    styles: DARK_STYLES,
+    datafeed: datafeed
+  });
+  window.__tnpro = chart;
+
+  // ===== Theme toggle =====
+  var THEME_KEY = 'tradenata_pro_theme_v1';
+  var themeBtn = document.getElementById('themeBtn');
+  var themeIcon = document.getElementById('themeIcon');
+  var SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+  var MOON = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  function applyTheme(light) {
+    document.body.classList.toggle('light', light);
+    chart.setTheme(light ? 'light' : 'dark');
+    if (themeIcon) themeIcon.innerHTML = light ? MOON : SUN;
+    try { localStorage.setItem(THEME_KEY, light ? 'light' : 'dark'); } catch (e) {}
+  }
+  var savedLight = false;
+  try { savedLight = localStorage.getItem(THEME_KEY) === 'light'; } catch (e) {}
+  if (savedLight) applyTheme(true);
+  if (themeBtn) themeBtn.addEventListener('click', function () {
+    applyTheme(!document.body.classList.contains('light'));
+  });
+
+  // ===== Pine Studio =====
+  var PINE_KEY = 'tradenata_pro_pine_code_v1';
+  var pineDock = document.getElementById('pineDock');
+  var pineEditor = document.getElementById('pineEditor');
+  var pineStatus = document.getElementById('pineStatus');
+  var pineChips = document.getElementById('pineChips');
+  var pineTpl = document.getElementById('pineTpl');
+  var pineRunBtn = document.getElementById('pineRunBtn');
+  var pineCloseBtn = document.getElementById('pineCloseBtn');
+  var pineBtn = document.getElementById('pineBtn');
+  var pineInstances = [];
+  var pineSeq = 0;
+
+  function setPineStatus(msg, cls) {
+    if (!pineStatus) return;
+    pineStatus.textContent = msg;
+    pineStatus.className = 'pine-status' + (cls ? ' ' + cls : '');
+  }
+  function renderPineChips() {
+    pineChips.innerHTML = '';
+    pineInstances.forEach(function (inst) {
+      var chip = document.createElement('span'); chip.className = 'pine-chip';
+      var dot = document.createElement('i'); dot.style.background = inst.color || '#31c7e8';
+      var lbl = document.createElement('span'); lbl.textContent = inst.title;
+      var x = document.createElement('button'); x.textContent = '✕'; x.title = 'Hapus dari chart';
+      x.addEventListener('click', function () { removePineInstance(inst.name); });
+      chip.appendChild(dot); chip.appendChild(lbl); chip.appendChild(x);
+      pineChips.appendChild(chip);
+    });
+  }
+  function removePineInstance(name) {
+    var idx = pineInstances.findIndex(function (i) { return i.name === name; });
+    if (idx < 0) return;
+    var inst = pineInstances[idx];
+    try { window.__tnChart.removeIndicator(inst.paneId, name); } catch (e) {}
+    pineInstances.splice(idx, 1);
+    renderPineChips();
+  }
+
+  function runPine(code) {
+    var E = window.TNPineEngine, chartApi = window.__tnChart, kc = window.klinecharts;
+    if (!E || !chartApi || !kc) { setPineStatus('Engine Pine belum siap.', 'err'); return; }
+    code = String(code || '').trim();
+    if (!code) { setPineStatus('Script kosong — tulis dulu Pine script-nya.', 'err'); return; }
+
+    var meta = {};
+    try { meta = E.parsePineHeaderAndInputs(code) || {}; } catch (e) {}
+    var title = String(meta.title || 'Pine Script').slice(0, 26);
+    var overlay = meta.overlay !== false;
+
+    // Pre-validasi di data yang sedang tampil supaya error langsung ketahuan.
+    var sampleRows = [];
+    try {
+      var dl = chartApi.getDataList() || [];
+      sampleRows = dl.map(function (d) { return [Math.floor(d.timestamp / 1000), d.open, d.high, d.low, d.close, d.volume || 0]; });
+    } catch (e) {}
+    if (!sampleRows.length) { setPineStatus('Chart belum punya data — tunggu data termuat dulu.', 'err'); return; }
+    var probe;
+    try { probe = E.evaluatePineScript(code, sampleRows); }
+    catch (err) { setPineStatus('Error Pine: ' + err.message, 'err'); return; }
+    if (!probe.plots || !probe.plots.length) {
+      setPineStatus('Script jalan tapi tidak ada plot() — tidak ada yang digambar.', 'err');
+      return;
+    }
+    var chipColor = '#31c7e8';
+    var firstPlot = probe.plots.find(function (p) { return p && p.color; });
+    if (firstPlot) chipColor = firstPlot.color;
+
+    var baseName = String(title || 'Pine Script').slice(0, 26);
+    var name = baseName, nn = 1;
+    var supported = (kc.getSupportedIndicators && kc.getSupportedIndicators()) || [];
+    while (supported.indexOf(name) >= 0 || pineInstances.some(function (x) { return x.name === name; })) {
+      nn++; name = baseName + ' #' + nn;
+    }
+    title = name;
+    kc.registerIndicator({
+      name: name,
+      calc: function (dataList) {
+        var rows = new Array(dataList.length);
+        for (var i = 0; i < dataList.length; i++) {
+          var d = dataList[i];
+          rows[i] = [Math.floor(d.timestamp / 1000), d.open, d.high, d.low, d.close, d.volume || 0];
+        }
+        var res;
+        try { res = E.evaluatePineScript(code, rows); }
+        catch (err) { return { plots: [] }; }
+        var plots = [];
+        (res.plots || []).forEach(function (p, i) {
+          if (!p || !p.values) return;
+          var type = (p.type === 'histogram') ? 'histogram' : 'line';
+          plots.push({
+            key: 'p' + i, title: (p.title || title), type: type,
+            values: p.values, styles: { color: p.color || chipColor }
+          });
+        });
+        (res.hlines || []).forEach(function (h, i) {
+          var arr = new Array(dataList.length);
+          for (var k = 0; k < arr.length; k++) arr[k] = h.price;
+          plots.push({ key: 'h' + i, title: h.title || '', type: 'line', values: arr, styles: { color: h.color || '#64748b' } });
+        });
+        return { plots: plots };
+      }
+    });
+    var paneId = null;
+    try {
+      paneId = chartApi.createIndicator(name, true, overlay ? { id: 'candle_pane' } : undefined);
+    } catch (e) { setPineStatus('Gagal menambah ke chart: ' + e.message, 'err'); return; }
+    if (!paneId) { setPineStatus('Chart menolakindicator ini.', 'err'); return; }
+
+    pineInstances.push({ name: name, paneId: paneId, title: title, color: chipColor });
+    renderPineChips();
+    setPineStatus('✓ "' + title + '" ditambahkan ke chart (' + (overlay ? 'overlay utama' : 'panel bawah') + ').', 'ok');
+  }
+  window.__tnRunPine = runPine;
+
+  function labelProTools() {
+    var map = { 'Indicator': 'Tambahkan indikator bawaan', 'Timezone': 'Atur timezone', 'Setting': 'Pengaturan chart', 'Screenshot': 'Simpan screenshot', 'Full screen': 'Layar penuh' };
+    Array.prototype.forEach.call(document.querySelectorAll('.klinecharts-pro-period-bar .item.tools'), function (el) {
+      var t = (el.textContent || '').trim();
+      if (map[t]) el.title = map[t];
+    });
+  }
+  setTimeout(labelProTools, 1200); setTimeout(labelProTools, 3000);
+
+  // Templates dari engine
+  if (window.TNPineEngine && window.TNPineEngine.BUILTIN_INDICATORS && pineTpl) {
+    window.TNPineEngine.BUILTIN_INDICATORS.forEach(function (b) {
+      if (!b || !b.pine) return;
+      var opt = document.createElement('option');
+      opt.value = b.pine; opt.textContent = b.name;
+      pineTpl.appendChild(opt);
+    });
+    pineTpl.addEventListener('change', function () {
+      if (!pineTpl.value) return;
+      pineEditor.value = pineTpl.value;
+      pineTpl.selectedIndex = 0;
+      setPineStatus('Template dimuat — klik ▶ Jalankan.', '');
+    });
+  }
+  // Restore editor terakhir
+  try { var savedCode = localStorage.getItem(PINE_KEY); if (savedCode) pineEditor.value = savedCode; } catch (e) {}
+  if (!pineEditor.value) {
+    pineEditor.value = '//@version=5\nindicator("EMA 20", overlay=true)\nlength = input.int(20, title="Periode")\ncol = input.color(color.orange, title="Warna")\nout = ta.ema(close, length)\nplot(out, title="EMA 20", color=col, linewidth=2)';
+  }
+  pineEditor.addEventListener('input', function () { try { localStorage.setItem(PINE_KEY, pineEditor.value); } catch (e) {} });
+  pineEditor.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runPine(pineEditor.value); }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      var st = pineEditor.selectionStart, en = pineEditor.selectionEnd;
+      pineEditor.value = pineEditor.value.slice(0, st) + '  ' + pineEditor.value.slice(en);
+      pineEditor.selectionStart = pineEditor.selectionEnd = st + 2;
+    }
+  });
+  if (pineRunBtn) pineRunBtn.addEventListener('click', function () { runPine(pineEditor.value); });
+  if (pineCloseBtn) pineCloseBtn.addEventListener('click', function () { pineDock.classList.remove('open'); });
+  if (pineBtn) pineBtn.addEventListener('click', function () {
+    pineDock.classList.toggle('open');
+    if (pineDock.classList.contains('open')) { pineEditor.focus(); }
+  });
+
+  // ===== Clock (WIB) =====
+  var clockEl = document.getElementById('clock');
+  function tick() {
+    if (!clockEl) return;
+    var d = new Date(Date.now() + 7 * 3600 * 1000);
+    var p = function (n) { return String(n).padStart(2, '0'); };
+    clockEl.textContent = p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ':' + p(d.getUTCSeconds()) + ' WIB';
+  }
+  setInterval(tick, 1000); tick();
+})();
+</script>
+</body>
+</html>

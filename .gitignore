@@ -1,0 +1,9 @@
+# data besar
+chart/data/*.parquet
+*.parquet
+*.hcc
+*.tkc
+*.ex5
+node_modules/
+__pycache__/
+*.log

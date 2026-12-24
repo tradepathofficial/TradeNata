@@ -1,0 +1,2644 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TradeNata · XAUUSD Backtest, Drawing Pro & Bar Replay (2006–2026)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/drawing-suite.css?v=1797826397" />
+  <link rel="stylesheet" href="/bittime-bridge.css?v=1797826397" />
+  <link rel="stylesheet" href="/pine-studio.css?v=1797826397" />
+  <link rel="stylesheet" href="/pattern-finder.css?v=1797826397" />
+  <script src="/tradenata-chart-engine.js?v=1797826410"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-canvas: #020617;
+      --bg-elevated: #070d1e;
+      --glass-nav: #040a19;
+      --glass-card: rgba(6, 12, 27, 0.88);
+      --glass-dock: rgba(4, 9, 22, 0.94);
+      --capsule-bg: rgba(255, 255, 255, 0.05);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.16);
+      --border-cyan: rgba(49, 199, 232, 0.42);
+      --cyan: #31c7e8;
+      --cyan-deep: #1fa9c9;
+      --cyan-dark: #0e7490;
+      --cyan-ice: #8fe8ff;
+      --emerald: #089981;
+      --emerald-soft: rgba(8, 153, 129, 0.15);
+      --crimson: #ef4444;
+      --crimson-soft: rgba(239, 68, 68, 0.15);
+      --gold: #f59e0b;
+      --purple: #a855f7;
+      --text-primary: #f0f4ff;
+      --text-body: #c8d8e6;
+      --text-muted: #7aa8c0;
+      --text-dim: #4a6478;
+      --grid-line: rgba(122, 168, 192, 0.06);
+    }
+
+    body.light {
+      color-scheme: light;
+      --bg-canvas: #ffffff;
+      --bg-elevated: #f8fafc;
+      --glass-nav: #ffffff;
+      --glass-card: rgba(255, 255, 255, 0.94);
+      --glass-dock: rgba(255, 255, 255, 0.97);
+      --capsule-bg: rgba(15, 23, 42, 0.045);
+      --border-subtle: rgba(15, 23, 42, 0.09);
+      --border-hover: rgba(15, 23, 42, 0.20);
+      --border-cyan: rgba(14, 116, 144, 0.42);
+      --cyan: #0e7490;
+      --cyan-deep: #1a9db8;
+      --cyan-dark: #0e7490;
+      --cyan-ice: #0891b2;
+      --emerald: #089981;
+      --emerald-soft: rgba(8, 153, 129, 0.12);
+      --crimson: #f23645;
+      --crimson-soft: rgba(242, 54, 69, 0.12);
+      --text-primary: #0f172a;
+      --text-body: #334155;
+      --text-muted: #64748b;
+      --text-dim: #94a3b8;
+      --grid-line: rgba(15, 23, 42, 0.055);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-canvas);
+      color: var(--text-body);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 16.5px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+      background: rgba(49, 199, 232, 0.28);
+      color: #ffffff;
+    }
+
+    .app {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      max-width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg-canvas);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    img {
+      -webkit-user-drag: none;
+      user-drag: none;
+    }
+    @media (max-width: 1200px) {
+      .tn-wordmark, .sym-kbd-slash { display: none; }
+      .tb-btn { padding: 0 6px; font-size: 14.5px; }
+    }
+
+    .atm-glow { display: none; }
+    .atm-beam-line {
+      position: absolute;
+      top: 0;
+      left: 20%;
+      right: 20%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(49, 199, 232, 0.45) 50%, transparent 100%);
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    /* ULTRA-CLEAN SINGLE-ROW TRADINGVIEW x VELA TOPBAR (44px) */
+    .topbar {
+      position: relative;
+      z-index: 40;
+      height: 44px;
+      min-height: 44px;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 10px;
+      background: var(--glass-nav);
+      border-bottom: 1px solid var(--border-subtle);
+      user-select: none;
+    }
+    .topbar-left, .topbar-right {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+    .tb-sep {
+      width: 1px;
+      height: 20px;
+      background: var(--border-subtle);
+      margin: 0 4px;
+      flex-shrink: 0;
+    }
+
+    .tn-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 4px 0 2px;
+      flex-shrink: 0;
+    }
+    .tn-logo-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, rgba(49, 199, 232, 0.22), rgba(14, 116, 144, 0.10));
+      border: 1px solid rgba(49, 199, 232, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tn-wordmark {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      font-style: italic;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+    .tn-wordmark span { color: var(--cyan); }
+    .tn-wordmark em { font-style: normal; font-weight: 700; font-size: 0.62em; color: var(--text-muted); letter-spacing: 0; margin-left: 1px; }
+
+    .gold-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #f59e0b;
+      flex-shrink: 0;
+    }
+
+    /* FLAT MODERN TOPBAR BUTTONS (ZERO CLUNKY BUBBLES) */
+    .tf-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+    }
+    .tf-more-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .tf-more-grid .tb-pop-row { justify-content: center; }
+    .tf-pop-scroll { max-height: 70vh; overflow-y: auto; }
+    .tf-row { display: flex; align-items: center; gap: 2px; }
+    .tf-row-btn { flex: 1; justify-content: flex-start; padding: 6px 9px; width: auto; text-align: left; }
+    .tf-fav-btn {
+      appearance: none; background: transparent; border: none;
+      color: var(--text-muted); font-size: 18px; line-height: 1;
+      width: 26px; height: 26px; border-radius: 6px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .tf-fav-btn:hover { background: rgba(255, 255, 255, 0.08); color: var(--text-primary); }
+    .tf-fav-btn.fav-on { color: #f59e0b; }
+    .tb-btn.tf-unavail, .pill-btn.tf-unavail { opacity: 0.3; cursor: not-allowed; }
+    .tb-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tb-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.06);
+    }
+    body.light .tb-btn:hover { background: rgba(15, 23, 42, 0.06); }
+    .tb-btn.active {
+      color: var(--cyan-ice);
+      background: rgba(49, 199, 232, 0.13);
+    }
+    .tb-btn.replay-on {
+      color: #ffffff;
+      background: linear-gradient(135deg, #24b6d5, #0e7490);
+      border-color: rgba(112, 241, 255, 0.45);
+      box-shadow: 0 0 14px rgba(49, 199, 232, 0.30);
+    }
+
+    .pill-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 14.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.13s ease;
+      white-space: nowrap;
+    }
+    .pill-btn:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.06); }
+    .pill-btn.active {
+      background: rgba(49, 199, 232, 0.15);
+      border-color: var(--border-cyan);
+      color: var(--cyan-ice);
+    }
+
+    .ind-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      opacity: 0.35;
+      flex-shrink: 0;
+    }
+    .pill-btn.ind-active { color: var(--text-primary); background: rgba(255, 255, 255, 0.06); }
+    .pill-btn.ind-active .ind-dot { opacity: 1; box-shadow: 0 0 6px currentColor; }
+
+    .btn-tradenata {
+      appearance: none;
+      border: 1px solid rgba(112, 241, 255, 0.35);
+      background: linear-gradient(135deg, #24b6d5 0%, #158ca6 100%);
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-tradenata:hover { filter: brightness(1.08); }
+
+    /* FLOATING POPOVER MENUS (INDICATORS & DATE JUMP) */
+    .tb-pop-wrap { position: relative; display: inline-flex; align-items: center; }
+    .tb-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      z-index: 140;
+      min-width: 230px;
+      padding: 8px;
+      border-radius: 13px;
+      background: var(--glass-dock);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border-hover);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .tb-popover.right { left: auto; right: 0; }
+    .tb-popover.open { display: flex; }
+    .tb-pop-head {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 4px 8px 6px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 2px;
+    }
+    .tb-pop-row {
+      width: 100%;
+      justify-content: space-between;
+      padding: 7px 9px;
+      border-radius: 8px;
+    }
+
+    .glass-input, .glass-select {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      font-weight: 500;
+      padding: 7px 10px;
+      border-radius: 8px;
+      outline: none;
+      cursor: pointer;
+    }
+    .glass-input:focus, .glass-select:focus { border-color: var(--cyan); }
+    .glass-select option { background: #0c111d; color: #f8fafc; }
+    body.light .glass-select option { background: #ffffff; color: #0f172a; }
+
+    .icon-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.06);
+    }
+    body.light .icon-btn:hover { background: rgba(15, 23, 42, 0.06); }
+
+    /* WORKSPACE & STAGE */
+    .workspace {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+    }
+    .chart-stage {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+    }
+    #chartContainer {
+      width: 100%;
+      height: 100%;
+    }
+    #drawingCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 13;
+      pointer-events: none;
+    }
+
+    #railTooltip {
+      position: fixed;
+      z-index: 999;
+      pointer-events: none;
+      display: none;
+      padding: 5px 10px;
+      border-radius: 7px;
+      background: #0f172a;
+      border: 1px solid var(--border-hover);
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      font-size: 14.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* TRADINGVIEW x VELA ZERO-BOX INLINE CHART LEGEND */
+    .hud-card {
+      position: absolute;
+      top: 8px;
+      left: 12px;
+      z-index: 14;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(7, 10, 18, 0.52);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    body.light .hud-card { background: rgba(255, 255, 255, 0.72); }
+    .hud-top { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .hud-sym { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 16.5px; color: var(--text-primary); }
+    .hud-tf-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+    .hud-time { font-family: 'JetBrains Mono', monospace; font-size: 13.5px; color: var(--text-muted); }
+    .hud-delta { font-family: 'JetBrains Mono', monospace; font-size: 13.5px; font-weight: 700; }
+    .hud-delta.up { color: #26a69a; }
+    .hud-delta.down { color: #f23645; }
+
+    .hud-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .m-item { display: inline-flex; align-items: baseline; gap: 3px; }
+    .m-lbl { font-size: 13px; font-weight: 600; color: var(--text-muted); }
+    .m-val { font-weight: 600; color: var(--text-primary); }
+
+    /* SWATCHES & QUICK STYLE CONTROLS */
+    .swatch-row { display: inline-flex; align-items: center; gap: 4px; }
+    .color-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.12s ease;
+    }
+    .color-dot:hover, .color-dot.active {
+      transform: scale(1.18);
+      border-color: #ffffff;
+      box-shadow: 0 0 8px currentColor;
+    }
+    .ds-color-input {
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+    }
+    .ds-select {
+      appearance: none;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-body);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 100px;
+      cursor: pointer;
+      outline: none;
+    }
+    .ds-select option { background: #0f172a; color: #f8fafc; }
+    .ds-btn {
+      appearance: none;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 100px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .ds-btn:hover { color: var(--text-primary); border-color: var(--border-hover); }
+    .ds-btn.on { background: rgba(49, 199, 232, 0.16); border-color: var(--border-cyan); color: var(--cyan-ice); }
+    .ds-btn.del:hover { background: var(--crimson-soft); border-color: rgba(239, 68, 68, 0.35); color: var(--crimson); }
+
+    /* LOADING & REPLAY OVERLAYS */
+    .loading-pill {
+      position: absolute;
+      top: 52px;
+      right: 84px;
+      z-index: 16;
+      padding: 6px 14px;
+      border-radius: 100px;
+      background: var(--glass-dock);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-cyan);
+      color: var(--cyan-ice);
+      font-size: 15px;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan-ice);
+      box-shadow: 0 0 10px var(--cyan-ice);
+      animation: tnPulse 1.3s ease-in-out infinite;
+    }
+    @keyframes tnPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .replay-banner {
+      position: absolute;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 17;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border-cyan);
+      color: #f8fafc;
+      padding: 7px 18px;
+      border-radius: 100px;
+      font-size: 15px;
+      font-weight: 600;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .replay-banner kbd {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--cyan-ice);
+    }
+
+    #replayOverlay {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+      display: none;
+      overflow: hidden;
+    }
+    #replayCutLine {
+      position: absolute;
+      top: 0;
+      bottom: 26px;
+      width: 1.5px;
+      background: linear-gradient(180deg, #70f1ff 0%, #31c7e8 100%);
+      box-shadow: 0 0 14px rgba(112, 241, 255, 0.85);
+      display: none;
+    }
+    #replayCutShade {
+      position: absolute;
+      top: 0;
+      bottom: 26px;
+      right: 0;
+      background: linear-gradient(90deg, rgba(49, 199, 232, 0.13) 0%, rgba(2, 6, 23, 0.48) 100%);
+      display: none;
+    }
+    #replayCutBadge {
+      position: absolute;
+      top: 56px;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(112, 241, 255, 0.55);
+      color: #70f1ff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 100px;
+      white-space: nowrap;
+    }
+
+    .replay-dock {
+      position: absolute;
+      bottom: 34px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 19;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: var(--glass-dock);
+      backdrop-filter: blur(24px);
+      border: 1px solid rgba(49, 199, 232, 0.30);
+      border-radius: 100px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
+    }
+    .r-sep { width: 1px; height: 18px; background: var(--border-subtle); margin: 0 2px; }
+    .rp-btn {
+      appearance: none;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-body);
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 100px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .rp-btn:hover { background: rgba(255, 255, 255, 0.08); color: var(--text-primary); }
+    .rp-btn.cut-active, .rp-btn.ind-active {
+      background: rgba(49, 199, 232, 0.14);
+      border-color: var(--border-cyan);
+      color: var(--cyan-ice);
+    }
+    .rp-play-btn {
+      appearance: none;
+      border: 1px solid rgba(112, 241, 255, 0.45);
+      background: linear-gradient(135deg, #31c7e8 0%, #1296b8 100%);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 6px 18px;
+      min-width: 92px;
+      border-radius: 100px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 0 20px rgba(49, 199, 232, 0.40);
+    }
+    .rp-speed {
+      appearance: none;
+      background: rgba(49, 199, 232, 0.08);
+      border: 1px solid rgba(49, 199, 232, 0.25);
+      color: var(--cyan-ice);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 100px;
+      cursor: pointer;
+      outline: none;
+    }
+    .rp-speed option { background: #0f172a; color: #f8fafc; }
+    .replay-time-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14.5px;
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border-radius: 100px;
+      background: rgba(2, 6, 23, 0.45);
+      border: 1px solid var(--border-subtle);
+    }
+    .rp-close {
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .rp-close:hover { background: var(--crimson-soft); color: var(--crimson); }
+
+    /* FOOTER */
+    .statusbar {
+      position: relative;
+      z-index: 25;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 14px;
+      background: var(--glass-nav);
+      border-top: 1px solid var(--border-subtle);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+    .status-left, .status-right { display: flex; align-items: center; gap: 10px; }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .micro-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 2px 9px;
+      border-radius: 100px;
+      cursor: pointer;
+    }
+    .micro-btn:hover { color: var(--cyan-ice); border-color: var(--border-cyan); background: rgba(49, 199, 232, 0.08); }
+    .kbd-hint { display: inline-flex; align-items: center; gap: 4px; font-family: 'JetBrains Mono', monospace; font-size: 13.5px; }
+    .kbd-hint kbd { padding: 1px 5px; border-radius: 4px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border-subtle); color: var(--text-body); font-size: 13px; }
+  
+    /* ==================== SIZE-UP: ikon & tombol lebih besar ala TradingView ==================== */
+    .topbar { height: 54px; min-height: 54px; padding: 0 12px; gap: 10px; }
+    .topbar-left, .topbar-right { gap: 5px; }
+    .tb-sep { height: 24px; margin: 0 6px; }
+    .tn-logo-mark { width: 30px; height: 30px; border-radius: 8px; }
+    .tn-logo-mark svg { width: 19px; height: 19px; }
+    .tb-btn { height: 38px; padding: 0 12px; gap: 7px; border-radius: 9px; }
+    .tb-btn svg { width: 19px; height: 19px; }
+    .icon-btn { width: 38px; height: 38px; border-radius: 9px; }
+    .icon-btn svg { width: 19px; height: 19px; }
+    .pill-btn { padding: 7px 13px; border-radius: 9px; }
+    .pill-btn svg { width: 18px; height: 18px; }
+    .tf-fav-btn { width: 30px; height: 30px; }
+    .tb-popover { min-width: 264px; padding: 10px; border-radius: 14px; }
+    .tf-more-grid { gap: 6px; }
+    .tb-pop-head { padding: 5px 8px 7px; }
+    .tb-pop-row { padding: 9px 11px; }
+    .color-dot { width: 19px; height: 19px; }
+    .ds-color-input { width: 21px; height: 21px; }
+    .statusbar { height: 32px !important; padding: 0 14px !important; font-size: 14px !important; }
+    .hud-card { top: 10px; left: 14px; padding: 6px 10px; gap: 5px; border-radius: 10px; }
+    .hud-top { gap: 9px; }
+    .hud-metrics { gap: 11px; }
+    .glass-input, .glass-select { padding: 9px 12px; border-radius: 9px; }
+    /* drawing rail lebih lega */
+    .draw-rail { width: 56px; padding: 8px 5px; gap: 3px; }
+    .tv-grp-wrap { width: 48px; height: 42px; }
+    .tv-tool-btn { width: 44px; height: 38px; border-radius: 10px; }
+    .tv-tool-btn svg { width: 21px; height: 21px; }
+    .tv-fly-caret { width: 15px; height: 15px; }
+    .tv-fav-bar { padding: 6px 10px; gap: 4px; }
+    .tv-fav-btn, .tv-fav-bar button { min-width: 36px; min-height: 34px; }
+    .tv-fav-bar svg { width: 20px; height: 20px; }
+    .tv-flyout { min-width: 300px; padding: 8px; max-height: calc(100vh - 110px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
+    .tv-flyout::-webkit-scrollbar { width: 8px; }
+    .tv-flyout::-webkit-scrollbar-thumb { background: rgba(255,255,255,.16); border-radius: 8px; }
+    .tv-fly-item { padding: 9px 11px; }
+    .tv-ctx-menu { min-width: 320px; }
+
+    @media (max-width: 1500px) {
+      .sym-kbd-slash { display: none; }
+      .tn-wordmark { font-size: 17px; }
+      .tn-brand { gap: 5px; padding: 0 2px 0 0; }
+      .tb-btn { padding: 0 9px; }
+      .tf-strip .tb-btn { padding: 0 6px; }
+      .tb-sep { margin: 0 3px; }
+      .topbar-left, .topbar-right { gap: 3px; }
+      .tf-strip { gap: 0; }
+      .sym-trigger-btn { padding-left: 8px; padding-right: 8px; }
+    }
+
+    /* ==================== TRADINGVIEW-STYLE SETTINGS MODAL ==================== */
+    .tv-set-modal { width: 800px; max-width: 94vw; height: min(560px, 88vh); }
+    .set-shell { display: flex; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+    .set-nav { width: 196px; flex-shrink: 0; padding: 10px 8px; border-right: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+    .set-nav-btn { appearance: none; display: flex; align-items: center; gap: 9px; width: 100%; padding: 9px 10px; border-radius: 9px; border: none; background: transparent; color: var(--text-muted); font: 600 13px 'Inter', sans-serif; cursor: pointer; text-align: left; transition: background .12s, color .12s; }
+    .set-nav-btn:hover { background: rgba(255,255,255,.06); color: var(--text-primary); }
+    .set-nav-btn.active { background: rgba(49,199,232,.14); color: var(--cyan-ice); }
+    body.light .set-nav-btn:hover { background: rgba(15,23,42,.05); }
+    .set-nav-btn svg { width: 17px; height: 17px; flex-shrink: 0; }
+    .set-pane { flex: 1; min-width: 0; overflow-y: auto; padding: 12px 16px; }
+    .set-tpl-wrap { display: inline-flex; align-items: center; gap: 8px; font: 600 12.5px 'Inter', sans-serif; color: var(--text-muted); }
+    .set-tpl-wrap .glass-select { width: auto; min-width: 180px; }
+    .set-preset-row { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 2px 6px; }
+    .set-row-disabled { opacity: .45; pointer-events: none; }
+    .set-note { font: 500 12.5px/1.6 'Inter', sans-serif; color: var(--text-muted); padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,.04); border: 1px solid var(--border-subtle); }
+    body.light .set-note { background: rgba(15,23,42,.03); }
+    .hud-card.hide-ohlc .hud-metrics .m-item:nth-child(-n+5) { display: none; }
+    .hud-card.hide-vol .hud-metrics .m-item:nth-child(6) { display: none; }
+    .hud-card.hide-chg #hudChg { display: none; }
+    .hud-card.hide-symtf .hud-src-wrap, .hud-card.hide-symtf #hudTfBadge { display: none; }
+  
+    /* ===== Chart settings modal v2 (tabs + preview) ===== */
+    .tv-set-modal { width: 1080px; max-width: 96vw; height: min(700px, 92vh); }
+    .set-head { padding: 12px 18px; }
+    .set-title { gap: 10px; font-size: 19px; color: #f4f4f5; }
+    body.light .set-title { color: #0f172a; }
+    .set-tabs { display: flex; align-items: center; gap: 4px; padding: 10px 16px; border-bottom: 1px solid var(--border-subtle); flex-shrink: 0; flex-wrap: wrap; }
+    .set-tab { appearance: none; display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 10px; background: transparent; border: 1px solid transparent; color: var(--text-muted); font: 600 13.5px 'Inter', sans-serif; cursor: pointer; transition: background .12s, color .12s; }
+    .set-tab:hover { color: var(--text-primary); background: rgba(255,255,255,.05); }
+    .set-tab.active { background: rgba(255,255,255,.10); border-color: rgba(255,255,255,.10); color: #fff; }
+    body.light .set-tab.active { background: rgba(15,23,42,.08); border-color: rgba(15,23,42,.08); color: #0f172a; }
+    .set-tab svg { width: 17px; height: 17px; flex-shrink: 0; }
+    .set-body { display: flex; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+    .set-pane { flex: 1 1 auto; min-width: 0; overflow-y: auto; padding: 16px 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-content: start; }
+    .set-card { border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px 14px; background: rgba(255,255,255,.025); }
+    body.light .set-card { background: rgba(15,23,42,.02); }
+    .set-card-title { font: 700 11px 'JetBrains Mono', monospace; letter-spacing: .09em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+    .set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 38px; padding: 2px 0; }
+    .set-row-lbl { font: 500 13.5px 'Inter', sans-serif; color: var(--text-body); }
+    .set-row-disabled { opacity: .42; pointer-events: none; }
+    .set-card-note { font: 500 12.5px/1.6 'Inter', sans-serif; color: var(--text-muted); padding: 6px 0 2px; }
+    .set-style-row { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .set-style-row .glass-select { width: 220px; }
+    .set-preview { width: 300px; flex-shrink: 0; border-left: 1px solid var(--border-subtle); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+    .set-preview-title { font: 700 11px 'JetBrains Mono', monospace; letter-spacing: .09em; text-transform: uppercase; color: var(--text-muted); }
+    #setPreviewCanvas { width: 100%; flex: 1 1 auto; min-height: 180px; max-height: 380px; border-radius: 10px; border: 1px solid var(--border-subtle); display: block; }
+    .set-preview-foot { font: 500 12px 'Inter', sans-serif; color: var(--text-muted); }
+    .set-foot { align-items: center !important; gap: 14px; padding: 10px 16px !important; }
+    .set-foot-note { flex: 1; text-align: center; font: 500 12.5px 'Inter', sans-serif; color: var(--text-muted); }
+    .set-tpl-wrap { display: inline-flex; align-items: center; gap: 8px; }
+    .set-tpl-wrap .glass-select { width: auto; min-width: 150px; padding: 7px 12px; }
+  
+    /* ===== Hint tool grain & Space-pan cursor ===== */
+    .draw-tool-hint { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 26; padding: 7px 15px; border-radius: 999px; background: rgba(9,12,20,.88); border: 1px solid rgba(49,199,232,.35); color: #cfe6f2; font: 600 12.5px 'Inter', sans-serif; box-shadow: 0 8px 26px rgba(0,0,0,.45); pointer-events: none; backdrop-filter: blur(10px); white-space: nowrap; }
+    body.light .draw-tool-hint { background: rgba(255,255,255,.94); color: #0f172a; }
+    #chartStage.space-pan, #chartStage.space-pan #chartContainer, #chartStage.space-pan canvas { cursor: grab !important; }
+  
+    /* ===== Daftar indikator (Object Tree) + legend visibility ===== */
+    .tv-ind-list { display: none; padding: 8px 10px 10px; border-bottom: 1px solid var(--border-subtle); }
+    .tv-ind-head { font: 700 10.5px 'JetBrains Mono', monospace; letter-spacing: .08em; color: var(--text-muted); margin-bottom: 6px; }
+    .tv-ind-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; border-radius: 8px; font: 500 13px 'Inter', sans-serif; color: var(--text-body); }
+    .tv-ind-row:hover { background: rgba(255,255,255,.05); }
+    .tv-ind-row.hidden-ind { opacity: .5; }
+    .tv-ind-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tv-ind-acts { display: inline-flex; gap: 4px; flex-shrink: 0; }
+    .hud-card.hide-status .hud-top, .hud-card.hide-status .hud-metrics { display: none; }
+    .hud-card.hide-status:not(:has(.ind-chip)) { display: none; }
+  
+    /* ===== Cleanup ala TradingView: fav bar melayang disembunyikan, style bar ramping ===== */
+    .tv-fav-bar { display: none !important; }
+    .draw-style-bar { padding: 3px 6px; gap: 2px; border-radius: 8px; top: 10px; right: 78px; }
+    .draw-style-bar .ds-select { height: 26px; font-size: 13px; padding: 0 4px; max-width: 132px; }
+    .draw-style-bar .ds-icon-btn { width: 26px; height: 26px; }
+    .draw-style-bar .ds-icon-btn svg { width: 15px; height: 15px; }
+    .draw-style-bar .ds-btn { padding: 2px 7px; }
+  
+    /* ==================== VELA / TRADINGVIEW NEUTRAL THEME (hasil check vela.luxalgo.com & tradingview.com) ==================== */
+    :root {
+      --bg-canvas: #131418;
+      --bg-elevated: #181a1f;
+      --glass-nav: #17181c;
+      --glass-card: rgba(24, 26, 31, 0.97);
+      --glass-dock: rgba(24, 26, 31, 0.98);
+      --capsule-bg: rgba(255, 255, 255, 0.05);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.17);
+      --border-cyan: rgba(255, 255, 255, 0.16);
+      --cyan: #2962ff;
+      --cyan-deep: #1e4fd6;
+      --cyan-dark: #1e4fd6;
+      --cyan-ice: #e8eaf0;
+      --text-primary: #f0f3fa;
+      --text-body: #c9cdd6;
+      --text-muted: #868a96;
+      --text-dim: #5d6270;
+      --grid-line: rgba(255, 255, 255, 0.04);
+    }
+    html, body { background: #131418; }
+    .atm-beam-line, .atm-glow { display: none !important; }
+    .topbar { height: 48px; min-height: 48px; background: #17181c; border-bottom: 1px solid rgba(255,255,255,0.07); padding: 0 10px; gap: 8px; }
+    .topbar-left, .topbar-right { gap: 2px; }
+    .tb-sep { height: 20px; margin: 0 4px; background: rgba(255,255,255,0.08); }
+    .tn-logo-mark { width: 26px; height: 26px; border-radius: 6px; background: linear-gradient(135deg, #2962ff, #1e4fd6); border: 1px solid transparent; box-shadow: none; }
+    .tn-logo-mark svg { width: 16px; height: 16px; }
+    .tb-btn { height: 34px; padding: 0 0px; padding-left: 9px; padding-right: 9px; border-radius: 6px; color: #a9aeb9; font-weight: 500; font-size: 14.5px; }
+    .tb-btn svg { width: 18px; height: 18px; }
+    .tb-btn:hover { background: rgba(255,255,255,0.06); color: #f0f3fa; }
+    .tb-btn.active { background: rgba(255,255,255,0.10); color: #ffffff; }
+    body.light .tb-btn.active { background: rgba(15,23,42,0.08); color: #0f172a; }
+    .icon-btn { width: 34px; height: 34px; border-radius: 6px; color: #a9aeb9; }
+    .icon-btn svg { width: 18px; height: 18px; }
+    .icon-btn:hover { background: rgba(255,255,255,0.06); color: #f0f3fa; }
+    .pill-btn { border-radius: 6px; }
+    .btn-tradenata { background: #2962ff; border-color: transparent; border-radius: 6px; box-shadow: none; font-weight: 600; padding: 6px 13px; }
+    .btn-tradenata:hover { filter: brightness(1.08); }
+    .draw-rail { width: 50px; padding: 6px 4px; gap: 2px; background: #17181c; border-right: 1px solid rgba(255,255,255,0.07); }
+    .rail-sep { width: 22px; background: rgba(255,255,255,0.08); margin: 3px 0; }
+    .tv-grp-wrap { width: 42px; height: 38px; }
+    .tv-tool-btn { width: 38px; height: 34px; border-radius: 6px; color: #9ba0ab; }
+    .tv-tool-btn svg { width: 19px; height: 19px; }
+    .tv-tool-btn:hover { background: rgba(255,255,255,0.06); border-color: transparent; color: #f0f3fa; }
+    .tv-tool-btn.active { background: rgba(255,255,255,0.12); border-color: transparent; color: #ffffff; }
+    .tv-tool-btn.util-on { background: rgba(255,255,255,0.10); border-color: transparent; }
+    .hud-card { background: rgba(11,13,18,0.86); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(6px); padding: 6px 10px; border-radius: 10px; top: 8px; left: 12px; max-width: calc(100% - 96px); }
+    body.light .hud-card { background: rgba(255,255,255,0.72); }
+    .hud-sym { font-family: 'Inter', sans-serif; font-weight: 700; font-size: 16px; }
+    .hud-card, .hud-card * { text-shadow: 0 1px 2px rgba(0,0,0,0.55); }
+    body.light .hud-card, body.light .hud-card * { text-shadow: none; }
+    .statusbar { background: #17181c !important; border-top: 1px solid rgba(255,255,255,0.07) !important; color: #868a96; }
+    .tb-popover { background: #1c1d20; border: 1px solid rgba(255,255,255,0.10); border-radius: 8px; box-shadow: 0 12px 32px rgba(0,0,0,0.55); backdrop-filter: none; }
+    .tb-pop-head { border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .draw-style-bar { background: #1c1d20; border: 1px solid rgba(255,255,255,0.10); box-shadow: 0 10px 26px rgba(0,0,0,0.5); backdrop-filter: none; }
+  
+    /* ===== Layout multi-chart (1-8 tampilan) ===== */
+    .layout-sel { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 8px; background: rgba(255,255,255,0.05); flex-shrink: 0; }
+    .layout-btn { appearance: none; border: none; background: transparent; color: #a9aeb9; width: 28px; height: 28px; border-radius: 6px; font: 700 13px 'Inter', sans-serif; cursor: pointer; transition: background .12s, color .12s; }
+    .layout-btn:hover { background: rgba(255,255,255,0.08); color: #f0f3fa; }
+    .layout-btn.active { background: rgba(255,255,255,0.16); color: #ffffff; }
+    body.light .layout-sel { background: rgba(15,23,42,0.05); }
+    body.light .layout-btn { color: #64748b; }
+    body.light .layout-btn.active { background: #ffffff; color: #0f172a; box-shadow: 0 1px 3px rgba(15,23,42,0.15); }
+    @media (max-width: 1500px) {
+      .layout-btn { width: 21px; height: 22px; font-size: 13px; }
+      .layout-sel { padding: 2px; gap: 1px; }
+      .tb-btn { padding: 0 5px; }
+      .topbar-left .tb-btn { padding: 0 4px; }
+      .tb-sep { margin: 0 1px; }
+      .topbar { gap: 6px; padding: 0 8px; }
+      .topbar-left, .topbar-right { gap: 1px; }
+      .icon-btn { width: 30px; height: 30px; }
+      .sym-trigger-btn { padding: 0 6px !important; }
+    }
+    .workspace.multi { display: grid; }
+    .workspace.multi > .draw-rail { grid-row: 1 / -1; grid-column: 1; }
+    .workspace.multi > .chart-stage { grid-column: 2; grid-row: 1; min-width: 0; min-height: 0; }
+    .workspace.multi > .mc-pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; border-left: 1px solid var(--border-subtle); border-top: 1px solid var(--border-subtle); }
+    .workspace.layout-2 { grid-template-columns: 50px repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+    .workspace.layout-3 { grid-template-columns: 50px repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+    .workspace.layout-4 { grid-template-columns: 50px repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+    .workspace.layout-6 { grid-template-columns: 50px repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+    .workspace.layout-8 { grid-template-columns: 50px repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+    .mc-pane .mc-chart { position: absolute; inset: 0; }
+    .mc-head { position: absolute; top: 6px; left: 8px; z-index: 5; display: flex; align-items: center; gap: 6px; pointer-events: none; }
+    .mc-head > * { pointer-events: auto; }
+    .mc-symsel { appearance: none; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); color: #f0f3fa; font: 700 12px 'Inter', sans-serif; border-radius: 6px; padding: 3px 6px; cursor: pointer; outline: none; max-width: 140px; }
+    .mc-symsel option { background: #1c1d20; color: #e2e8f0; font-weight: 600; }
+    body.light .mc-symsel { background: rgba(15,23,42,0.06); color: #0f172a; border-color: rgba(15,23,42,0.1); }
+    .mc-tf { appearance: none; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); color: #c9cdd6; font: 600 11.5px 'JetBrains Mono', monospace; border-radius: 6px; padding: 2px 5px; cursor: pointer; outline: none; }
+    .mc-tf option { background: #1c1d20; color: #e2e8f0; }
+    .mc-pane.mc-active { box-shadow: inset 0 0 0 1px rgba(41,98,255,0.55); }
+  
+    /* ===== Chart Tabs (ala Vela): buka banyak pair sebagai tab ===== */
+    .chart-tabs { display: flex; align-items: flex-end; gap: 2px; padding: 4px 8px 0 8px; background: #131418; border-bottom: 1px solid rgba(255,255,255,0.06); min-height: 35px; overflow-x: auto; scrollbar-width: none; flex-shrink: 0; position: relative; z-index: 12; }
+    .chart-tabs::-webkit-scrollbar { display: none; }
+    .ctab { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px 0 9px; border-radius: 8px 8px 0 0; background: transparent; color: #868a96; font: 600 12.5px 'Inter', sans-serif; cursor: pointer; border: 1px solid transparent; border-bottom: none; white-space: nowrap; flex-shrink: 0; transition: background .12s, color .12s; }
+    .ctab:hover { background: rgba(255,255,255,0.05); color: #c9cdd6; }
+    .ctab.active { background: #1c1d20; color: #f0f3fa; border-color: rgba(255,255,255,0.08); position: relative; }
+    .ctab.active::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: #1c1d20; }
+    .ctab .ct-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .ctab .ct-tf { font: 600 11px 'JetBrains Mono', monospace; color: #868a96; }
+    .ctab.active .ct-tf { color: #a9aeb9; }
+    .ctab .ct-x { width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; color: #868a96; font-size: 12.5px; margin-left: 1px; }
+    .ctab .ct-x:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .ctab-add { width: 30px; height: 30px; border-radius: 8px; border: none; background: transparent; color: #868a96; font-size: 21px; font-weight: 400; cursor: pointer; flex-shrink: 0; align-self: flex-end; margin-bottom: 2px; }
+    .ctab-add:hover { background: rgba(255,255,255,0.06); color: #fff; }
+    body.light .chart-tabs { background: #eef1f5; }
+    body.light .ctab.active { background: #ffffff; color: #0f172a; }
+    .ct-picker-bg { position: fixed; inset: 0; z-index: 400; background: rgba(0,0,0,0.55); display: none; align-items: flex-start; justify-content: center; padding-top: 9vh; }
+    .ct-picker-bg.open { display: flex; }
+    .ct-picker { width: 460px; max-width: 94vw; max-height: 72vh; display: flex; flex-direction: column; background: #1c1d20; border: 1px solid rgba(255,255,255,0.10); border-radius: 12px; box-shadow: 0 26px 70px rgba(0,0,0,0.6); overflow: hidden; }
+    .ct-picker-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.07); color: #868a96; }
+    .ct-picker-head input { flex: 1; background: transparent; border: none; outline: none; color: #f0f3fa; font: 500 14px 'Inter', sans-serif; }
+    .ct-picker-list { overflow-y: auto; padding: 6px; }
+    .ct-p-row { display: flex; align-items: center; gap: 9px; padding: 8px 9px; border-radius: 8px; cursor: pointer; font: 600 13px 'Inter', sans-serif; color: #c9cdd6; }
+    .ct-p-row:hover { background: rgba(255,255,255,0.06); color: #fff; }
+    .ct-p-row .ct-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .ct-p-lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ct-p-tag { font: 700 10px 'JetBrains Mono', monospace; color: #868a96; border: 1px solid rgba(255,255,255,0.1); padding: 1px 6px; border-radius: 999px; }
+    .ct-p-empty { padding: 24px; text-align: center; color: #868a96; font: 500 13px 'Inter', sans-serif; }
+  
+    /* ===== Menu '+' tab (ala TradingView) ===== */
+    .ct-add-menu { position: fixed; z-index: 420; width: 262px; padding: 6px; border-radius: 10px; background: #1c1d20; border: 1px solid rgba(255,255,255,0.10); box-shadow: 0 18px 50px rgba(0,0,0,0.6); }
+    .ct-menu-sec { font: 600 12px 'Inter', sans-serif; color: #868a96; padding: 6px 10px 4px; }
+    .ct-menu-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 7px; cursor: pointer; color: #e8eaf0; font: 500 13.5px 'Inter', sans-serif; }
+    .ct-menu-row:hover { background: rgba(255,255,255,0.07); }
+    .ct-menu-ic { width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; color: #c9cdd6; flex-shrink: 0; }
+    .ct-menu-ic svg { width: 17px; height: 17px; }
+    .ct-menu-lbl { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ct-menu-hint { font: 600 11.5px 'JetBrains Mono', monospace; color: #868a96; flex-shrink: 0; }
+    .ct-menu-sep { height: 1px; background: rgba(255,255,255,0.08); margin: 5px 4px; }
+    .ct-toast { position: fixed; left: 50%; bottom: 46px; transform: translateX(-50%) translateY(8px); z-index: 500; padding: 8px 16px; border-radius: 8px; background: #23252b; border: 1px solid rgba(255,255,255,0.12); color: #f0f3fa; font: 600 12.5px 'Inter', sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,0.5); opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; }
+    .ct-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  
+    /* ===== Popover Zona Waktu (ala TradingView) ===== */
+    .tz-pop { width: 300px; padding: 10px; gap: 8px; }
+    .tz-pop .tz-search { font-size: 14px; padding: 7px 10px; font-family: 'Inter', sans-serif; text-transform: none; }
+    .tz-list { max-height: 330px; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; padding-right: 2px; }
+    .tz-list::-webkit-scrollbar { width: 7px; }
+    .tz-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,.15); border-radius: 7px; }
+    .tz-group { font: 700 11.5px 'JetBrains Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); padding: 9px 8px 4px; }
+    .tz-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 8px 10px; border: none; background: transparent; border-radius: 8px; cursor: pointer; color: var(--text-primary); font: 500 14px 'Inter', sans-serif; text-align: left; }
+    .tz-row:hover { background: rgba(255,255,255,.07); }
+    .tz-row.active { background: rgba(49,199,232,.15); color: var(--cyan-ice); }
+    .tz-row .tz-off { font: 600 13px 'JetBrains Mono', monospace; color: var(--text-muted); flex-shrink: 0; }
+    .tz-row.active .tz-off { color: var(--cyan-ice); }
+    .tz-empty { color: var(--text-muted); font: 500 13.5px 'Inter', sans-serif; padding: 12px 8px; text-align: center; }
+
+    /* ===== Kompak ekstra utk layar 1360px ke bawah (font sudah diperbesar) ===== */
+    @media (max-width: 1360px) {
+      .topbar { gap: 4px; padding: 0 6px; height: 48px; min-height: 48px; }
+      .topbar-left, .topbar-right { gap: 0; }
+      .tb-sep { display: none; }
+      .tf-strip { gap: 0; }
+      .tf-strip .tb-btn { padding: 0 2px !important; font-size: 13.5px; }
+      .tn-wordmark { font-size: 15px; }
+      .tn-logo-mark { width: 22px; height: 22px; }
+      .sym-src-badge, .sym-trigger-btn .sym-tf-tag { display: none; }
+      .tb-pop-wrap > .tb-btn, #replayToggleBtn { padding: 0 6px; font-size: 13.5px; }
+      .sym-trigger-btn { padding: 0 5px !important; }
+      .layout-sel { padding: 2px 1px; gap: 0; }
+      .layout-btn { width: 19px; height: 22px; font-size: 12.5px; }
+      .icon-btn { width: 28px; height: 28px; }
+      .btn-bt-toggle { padding: 0 8px; font-size: 13.5px; }
+    }
+  </style>
+  <link rel="stylesheet" href="/brand.css?v=1797826397" />
+</head>
+<body>
+  <div class="app">
+    <div class="atm-beam-line"></div>
+    <div class="atm-glow"></div>
+
+    <!-- ULTRA-CLEAN SINGLE-ROW TRADINGVIEW x VELA TOPBAR (44px) -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="tn-brand">
+          <img class="tn-logo-img" src="/assets/tradenata-logo.png" alt="Tradenata" draggable="false" />
+        </div>
+
+        <div class="tb-sep"></div>
+
+        <button id="symTriggerBtn" class="sym-trigger-btn" title="Cari &amp; Ganti Simbol / Pair (Tekan / atau Ctrl+K)">
+          <span class="sym-search-ic">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </span>
+          <span class="gold-dot" id="symDot"></span>
+          <span id="symTriggerName" class="sym-trigger-name">XAUUSD</span>
+          <span id="symSrcBadge" class="sym-src-badge local">MT5 20Y</span>
+          <span id="btLiveBadge" class="bt-live-badge"><span class="bt-live-dot"></span>LIVE</span>
+          <span class="sym-kbd-slash">/</span>
+        </button>
+
+        <div class="tb-sep"></div>
+
+        <div class="tf-strip" id="tfGroup"></div>
+
+        <div class="tb-sep"></div>
+
+        <!-- TRADINGVIEW-STYLE CHART TYPE SELECTOR (15 MODES INC. ORDER FLOW FOOTPRINT) -->
+        <div class="tb-pop-wrap" id="chartTypeWrap">
+          <button id="chartTypeBtn" class="tb-btn" title="Ganti Tipe Chart (Candles, Line, Area, Heikin Ashi, Renko, Order Flow Footprint)">
+            <span id="chartTypeIcon" style="display:inline-flex;align-items:center">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5v14M7 9h4v6H7zM15 3v18M13 7h4v8h-4z"/></svg>
+            </span>
+            <span id="chartTypeLbl">Candles</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="opacity:0.65"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div id="chartTypePopover" class="tb-popover" style="min-width:262px;max-height:76vh;overflow-y:auto;padding:7px">
+            <div class="tb-pop-head">Bar &amp; Candle</div>
+            <button class="pill-btn tb-pop-row ct-opt active" data-ct="candles"><span>Candles</span><span style="font-size:13px;opacity:0.6">Klasik</span></button>
+            <button class="pill-btn tb-pop-row ct-opt" data-ct="hollow"><span>Hollow Candles</span><span style="font-size:13px;opacity:0.6">Berongga</span></button>
+            <button class="pill-btn tb-pop-row ct-opt" data-ct="bars"><span>Bars (OHLC)</span><span style="font-size:13px;opacity:0.6">Bar</span></button>
+            <button class="pill-btn tb-pop-row ct-opt" data-ct="vol_candles"><span>Volume Candles</span><span style="font-size:13px;opacity:0.6">Lebar Vol</span></button>
+            <button class="pill-btn tb-pop-row ct-opt" data-ct="high_low"><span>High–Low</span><span style="font-size:13px;opacity:0.6">Range</span></button>
+
+            <div class="tb-pop-head" style="margin-top:6px">Line &amp; Area</div>
+            <button class="pill-btn tb-pop-row ct-opt" data-ct="line"><span>Line</span><span style="font-size:13px;opacity:0.6">Garis</span></button>
+            <button class="pill-btn tb-pop-row ct-opt" data-ct="line_markers"><span>Line with Markers</span><span style="font-size:13px;opacity:0.6">Titik</span></button>
+            <button class="pill-btn tb-pop-row ct-opt" data-ct="stepline"><span>Step Line</span><span style="font-size:13px;opacity:0.6">Tangga</span></button>
+            <button class="pill-btn tb-pop-row ct-opt" data-ct="area"><span>Area</span><span style="font-size:13px;opacity:0.6">Gradien</span></button>
+            <button class="pill-btn tb-pop-row ct-opt" data-ct="baseline"><span>Baseline</span><span style="font-size:13px;opacity:0.6">Atas/Bawah</span></button>
+            <button class="pill-btn tb-pop-row ct-opt" data-ct="columns"><span>Columns</span><span style="font-size:13px;opacity:0.6">Kolom</span></button>
+
+            <div class="tb-pop-head" style="margin-top:6px">Berbasis Harga</div>
+            <button class="pill-btn tb-pop-row ct-opt" data-ct="heikin_ashi"><span>Heikin Ashi</span><span style="font-size:13px;opacity:0.6">Smooth</span></button>
+            <button class="pill-btn tb-pop-row ct-opt" data-ct="renko"><span>Renko (Auto ATR)</span><span style="font-size:13px;opacity:0.6">Brick</span></button>
+
+            <div class="tb-pop-head" style="margin-top:6px;color:#fbbf24">Order Flow (Pro)</div>
+            <button class="pill-btn tb-pop-row ct-opt" data-ct="orderflow_footprint"><span>Volume Footprint</span><span style="font-size:12.5px;font-weight:700;color:#fbbf24">BID×ASK</span></button>
+            <button class="pill-btn tb-pop-row ct-opt" data-ct="orderflow_delta"><span>Delta Clusters</span><span style="font-size:12.5px;font-weight:700;color:#2dd4bf">HEATMAP</span></button>
+          </div>
+        </div>
+
+        <div class="tb-sep"></div>
+
+        <!-- LAYOUT SELECTOR (Jumlah tampilan chart 1-8) -->
+        <div class="layout-sel" id="layoutSel" title="Jumlah tampilan chart">
+          <button class="layout-btn active" data-n="1" title="1 chart">1</button>
+          <button class="layout-btn" data-n="2" title="2 chart">2</button>
+          <button class="layout-btn" data-n="3" title="3 chart">3</button>
+          <button class="layout-btn" data-n="4" title="4 chart">4</button>
+          <button class="layout-btn" data-n="6" title="6 chart">6</button>
+          <button class="layout-btn" data-n="8" title="8 chart">8</button>
+        </div>
+
+        <div class="tb-sep"></div>
+
+        <!-- INDICATORS POPOVER (CLEAN LIKE TRADINGVIEW) -->
+        <div class="tb-pop-wrap">
+          <button id="indPopBtn" class="tb-btn" title="Indikator (EMA / SMA / Volume)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            <span>Indikator</span>
+          </button>
+          <div id="indPopover" class="tb-popover">
+            <div class="tb-pop-head">Indikator Overlay</div>
+            <button id="btnMa0" class="pill-btn tb-pop-row ind-active">
+              <span style="display:inline-flex;align-items:center;gap:7px"><span class="ind-dot" id="dotMa0" style="background:#f59e0b;color:#f59e0b"></span><span id="lblMa0">EMA20</span></span>
+              <span style="font-size:13px;opacity:0.7">Toggle</span>
+            </button>
+            <button id="btnMa1" class="pill-btn tb-pop-row ind-active">
+              <span style="display:inline-flex;align-items:center;gap:7px"><span class="ind-dot" id="dotMa1" style="background:#38bdf8;color:#38bdf8"></span><span id="lblMa1">EMA50</span></span>
+              <span style="font-size:13px;opacity:0.7">Toggle</span>
+            </button>
+            <button id="btnMa2" class="pill-btn tb-pop-row">
+              <span style="display:inline-flex;align-items:center;gap:7px"><span class="ind-dot" id="dotMa2" style="background:#a855f7;color:#a855f7"></span><span id="lblMa2">EMA200</span></span>
+              <span style="font-size:13px;opacity:0.7">Toggle</span>
+            </button>
+            <button id="btnVol" class="pill-btn tb-pop-row ind-active">
+              <span style="display:inline-flex;align-items:center;gap:7px"><span class="ind-dot" style="background:#089981;color:#089981"></span><span>Volume Histogram</span></span>
+              <span style="font-size:13px;opacity:0.7">Toggle</span>
+            </button>
+            <div style="height:1px;background:var(--border-subtle);margin:3px 0"></div>
+            <button id="btnIndSettings" class="pill-btn tb-pop-row" style="color:var(--cyan-ice)">
+              <span style="display:inline-flex;align-items:center;gap:7px">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span>Pengaturan MA...</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <button id="replayToggleBtn" class="tb-btn" title="Mode Bar Replay (Potong &amp; Putar Candle)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 19 2 12 11 5 11 19"></polygon><polygon points="22 19 13 12 22 5 22 19"></polygon>
+          </svg>
+          <span>Replay</span>
+        </button>
+      </div>
+
+      <div class="topbar-right">
+        <!-- DATE JUMP POPOVER (BACKTEST ONLY) -->
+        <div class="tb-pop-wrap" id="dateJumpCapsule">
+          <button id="datePopBtn" class="tb-btn" title="Loncat ke Tanggal / Tahun (2000–2026)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Tanggal</span>
+          </button>
+          <div id="datePopover" class="tb-popover right" style="min-width:240px;padding:10px;gap:8px">
+            <div class="tb-pop-head" style="padding:0 0 6px">Loncat ke Tanggal (MT5)</div>
+            <select id="yearSelect" class="glass-select" title="Loncat Cepat ke Tahun">
+              <option value="">Pilih Tahun (2000–2026)...</option>
+            </select>
+            <input id="datePicker" class="glass-input" type="date" min="2000-08-30" max="2026-12-18" value="2026-12-18" />
+            <button id="goDateBtn" class="btn-tradenata" style="width:100%;justify-content:center">Loncat ke Tanggal</button>
+          </div>
+        </div>
+
+        <div class="tb-pop-wrap" id="tzWrap">
+          <button id="tzToggleBtn" class="tb-btn mono" style="font-size:14px" title="Zona Waktu (klik untuk pilih zona lain)">WIB +7</button>
+          <div id="tzPopover" class="tb-popover right tz-pop">
+            <div class="tb-pop-head" style="padding:0 0 6px">Zona Waktu</div>
+            <input id="tzSearch" class="glass-input tz-search" type="text" placeholder="Cari negara / kota / UTC..." autocomplete="off" />
+            <div id="tzList" class="tz-list"></div>
+          </div>
+        </div>
+
+        <button id="topSettingsBtn" class="icon-btn" title="Settings (Pengaturan Chart)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <button id="themeBtn" class="icon-btn" title="Ganti Dark / Light Mode">
+          <svg id="themeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+
+        <div class="tb-sep"></div>
+
+        <button id="btPanelToggleBtn" class="btn-bt-toggle" title="Buka Panel Orderbook &amp; Trade Bittime (Non-Custodial)">
+          <img src="/bittime-logo.ico" class="bt-logo-img" alt="Bittime" />
+          <span>Trade</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- WORKSPACE: GROUPED FLYOUT LEFT RAIL + MAIN CHART STAGE -->
+    <!-- CHART TABS -->
+    <div class="chart-tabs" id="chartTabs"></div>
+
+    <div class="workspace">
+      <div id="railTooltip"></div>
+      <div id="tvFlyout" class="tv-flyout"></div>
+      <div id="tvCtxMenu" class="tv-ctx-menu"></div>
+
+      <!-- TRADINGVIEW GROUPED LEFT SIDEBAR (populated by drawing-suite.js) -->
+      <aside class="draw-rail" id="drawRail"></aside>
+
+      <!-- MAIN CHART STAGE -->
+      <main class="chart-stage" id="chartStage">
+        <div class="hud-card">
+          <div class="hud-top">
+            <span class="hud-src-wrap">
+              <span class="hud-sym" id="hudSym">XAUUSD</span>
+              <span id="hudSrcBadge" class="sym-src-badge local" style="font-size:11.5px;padding:1px 6px 1px 4px">MT5 20Y</span>
+            </span>
+            <span class="hud-tf-tag" id="hudTfBadge">D1</span>
+            <span class="hud-time" id="hudTime">--</span>
+            <span class="hud-delta up" id="hudChg">--</span>
+          </div>
+          <div class="hud-metrics">
+            <span class="m-item"><span class="m-lbl">O</span><span class="m-val" id="hO">--</span></span>
+            <span class="m-item"><span class="m-lbl">H</span><span class="m-val" id="hH">--</span></span>
+            <span class="m-item"><span class="m-lbl">L</span><span class="m-val" id="hL">--</span></span>
+            <span class="m-item"><span class="m-lbl">C</span><span class="m-val" id="hC">--</span></span>
+            <span class="m-item"><span class="m-lbl">RNG</span><span class="m-val" id="hRng">--</span></span>
+            <span class="m-item"><span class="m-lbl">VOL</span><span class="m-val" id="hV">--</span></span>
+            <span id="hMa0" style="font-weight:600"></span>
+            <span id="hMa1" style="font-weight:600"></span>
+            <span id="hMa2" style="font-weight:600"></span>
+          </div>
+        </div>
+
+        <div class="loading-pill" id="loadingPill">
+          <span class="pulse-dot"></span>
+          <span>Memuat data...</span>
+        </div>
+
+        <div class="replay-banner" id="replayBanner">
+          <span class="pulse-dot"></span>
+          <span>Klik candle mana saja di chart untuk memotong &amp; mulai Replay</span>
+          <kbd>ESC</kbd>
+        </div>
+
+        <div id="replayOverlay">
+          <div id="replayCutShade"></div>
+          <div id="replayCutLine"><div id="replayCutBadge">Potong di sini</div></div>
+        </div>
+
+        <canvas id="drawingCanvas"></canvas>
+
+        <!-- FLOATING FAVORITES BAR (TradingView Starred Tools) -->
+        <div class="tv-fav-bar" id="tvFavBar">
+          <span class="tv-drag-grip" id="tvFavGrip" title="Geser Toolbar Favorit">⋮⋮</span>
+          <div id="tvFavList" style="display:inline-flex;align-items:center;gap:2px"></div>
+        </div>
+
+        <!-- FLOATING DRAWING QUICK ACTION & SETTINGS BAR (TRADINGVIEW x VELA) -->
+        <div class="draw-style-bar" id="drawStyleBar">
+          <span class="ds-grip" title="Geser Toolbar">⋮⋮</span>
+          <span class="ds-tool-tag" id="dsToolTag">Tool</span>
+          <div class="ds-sep"></div>
+          <div class="ds-color-wrap" id="dsSwatches">
+            <button type="button" id="dsColorBtn" class="ds-icon-btn ds-color-btn" title="Warna Garis">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+              <span class="ds-color-bar" id="dsColorBar" style="background:#31c7e8"></span>
+            </button>
+            <div class="ds-swatch-pop" id="dsSwatchPop" style="display:none">
+              <button type="button" class="color-dot active" data-color="#31c7e8" style="background:#31c7e8"></button>
+              <button type="button" class="color-dot" data-color="#22c55e" style="background:#22c55e"></button>
+              <button type="button" class="color-dot" data-color="#ef4444" style="background:#ef4444"></button>
+              <button type="button" class="color-dot" data-color="#f59e0b" style="background:#f59e0b"></button>
+              <button type="button" class="color-dot" data-color="#a855f7" style="background:#a855f7"></button>
+              <button type="button" class="color-dot" data-color="#f8fafc" style="background:#f8fafc"></button>
+              <input type="color" id="dsCustomColor" class="ds-color-input" value="#31c7e8" title="Warna Kustom" />
+            </div>
+          </div>
+          <select id="dsWidth" class="ds-select" title="Ketebalan Garis">
+            <option value="1">1px</option>
+            <option value="2" selected>2px</option>
+            <option value="3">3px</option>
+            <option value="4">4px</option>
+            <option value="5">5px</option>
+          </select>
+          <select id="dsDash" class="ds-select" title="Gaya Garis">
+            <option value="solid">───</option>
+            <option value="dashed">- - -</option>
+            <option value="dotted">· · ·</option>
+          </select>
+          <div class="ds-sep"></div>
+          <button type="button" id="dsExtendBtn" class="ds-icon-btn" title="Extend Right">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="12" x2="19" y2="12"/><polyline points="14 7 19 12 14 17"/><line x1="21" y1="5" x2="21" y2="19"/></svg>
+          </button>
+          <button type="button" id="dsSettingsBtn" class="ds-icon-btn" title="Settings (Double-Klik Objek)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <button type="button" id="dsCloneBtn" class="ds-icon-btn" title="Duplikat">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+          <button type="button" id="dsLockBtn" class="ds-icon-btn" title="Kunci Objek">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </button>
+          <button type="button" id="dsDeleteBtn" class="ds-icon-btn del" title="Hapus (Del)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+          </button>
+        </div>
+
+        <!-- OBJECT TREE RIGHT DRAWER -->
+        <aside class="tv-tree-drawer" id="tvTreeDrawer">
+          <div class="tv-tree-head">
+            <span>Object Tree <span id="tvTreeCount" class="mono" style="color:var(--cyan-ice);font-size:15px">(0)</span> <span id="tvTreePair" class="mono" style="font-size:13px;color:var(--text-muted)"></span></span>
+            <span style="display:inline-flex;align-items:center;gap:4px">
+              <button id="tvTreeClearBtn" class="rp-close" title="Hapus semua gambar di pair ini"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;display:block;margin:auto"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/></svg></button>
+              <button id="tvTreeCloseBtn" class="rp-close" title="Tutup">✕</button>
+            </span>
+          </div>
+          <div class="tv-ind-list" id="tvIndList"></div>
+          <div class="tv-tree-list" id="tvTreeList"></div>
+        </aside>
+
+        <!-- FLOATING BAR REPLAY DOCK -->
+        <div class="replay-dock" id="replayDock">
+          <button id="rpCutBtn" class="rp-btn" title="Pilih titik potong candle di chart">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+            <span>Potong Bar</span>
+          </button>
+          <div class="r-sep"></div>
+          <button id="rpStepBackBtn" class="rp-btn" title="Mundur 1 Candle">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+          </button>
+          <button id="rpPlayBtn" class="rp-play-btn" title="Play / Pause (Spasi)">
+            <svg id="rpPlayIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span id="rpPlayLabel">Play</span>
+          </button>
+          <button id="rpStepFwdBtn" class="rp-btn" title="Maju 1 Candle">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+          </button>
+          <div class="r-sep"></div>
+          <select id="rpSpeedSelect" class="rp-speed" title="Kecepatan Replay">
+            <option value="1500">0.5x</option>
+            <option value="800">1x</option>
+            <option value="400" selected>2x</option>
+            <option value="180">5x</option>
+            <option value="90">10x</option>
+            <option value="35">25x</option>
+          </select>
+          <button id="rpFollowBtn" class="rp-btn ind-active" title="Auto-Follow">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Auto-Follow</span>
+          </button>
+          <div class="replay-time-pill">
+            <span class="pulse-dot" style="width:6px;height:6px"></span>
+            <span id="rpClock">Pilih titik potong...</span>
+          </div>
+          <button id="rpExitBtn" class="rp-close" title="Keluar Replay">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <div id="chartContainer"></div>
+        <div id="drawToolHint" class="draw-tool-hint" style="display:none"></div>
+      </main>
+
+      <!-- COLLAPSIBLE BITTIME ORDERBOOK & NON-CUSTODIAL TRADE PANEL -->
+      <aside id="bittimePanel" class="bt-panel"></aside>
+    </div>
+
+    <!-- FULL TRADINGVIEW 4-TAB TOOL & INDICATOR SETTINGS MODAL -->
+    <div class="tv-modal-backdrop" id="tvSettingsBackdrop">
+      <div class="tv-modal" id="tvSettingsModal">
+        <div class="tv-modal-head">
+          <div class="tv-modal-title" id="tvModalTitle">Pengaturan Tool</div>
+          <button id="tvModalCloseBtn" class="rp-close" title="Tutup">✕</button>
+        </div>
+        <div class="tv-tabs" id="tvModalTabs"></div>
+        <div class="tv-modal-body" id="tvModalBody"></div>
+        <div class="tv-modal-foot">
+          <div id="tvTplWrap" style="display:inline-flex;align-items:center;gap:6px">
+            <select id="tvTplSelect" class="tv-select" title="Preset & Template Tool"></select>
+          </div>
+          <span class="tv-foot-hint" title="Perubahan langsung diterapkan">• Perubahan langsung diterapkan</span>
+          <div style="display:inline-flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0">
+            <button id="tvModalCancelBtn" class="tv-btn-ghost">Batal</button>
+            <button id="tvModalSaveBtn" class="tv-btn-done">Simpan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ULTRA-SLIM TRADINGVIEW x VELA FOOTER (26px) -->
+    <footer class="statusbar" style="height:26px;padding:0 12px;font-size:13.5px">
+      <div class="status-left">
+        <span class="live-dot"></span>
+        <span id="statusRange" class="mono">Memuat engine data...</span>
+        <button id="prevChunkBtn" class="micro-btn" style="display:none">← Older</button>
+        <button id="nextChunkBtn" class="micro-btn" style="display:none">Newer →</button>
+      </div>
+      <div class="status-right">
+        <button id="latestBtn" class="micro-btn" title="Loncat ke Candle Terbaru">Terbaru</button>
+        <button id="fitBtn" class="micro-btn" title="Auto-Fit Layar">Auto Fit</button>
+        <span id="liveClockTxt" class="mono" style="color:var(--text-muted)">--:--:-- WIB</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const yearSelect = document.getElementById('yearSelect');
+    for (let y = 2026; y >= 2000; y--) {
+      const opt = document.createElement('option');
+      opt.value = String(y); opt.textContent = String(y);
+      yearSelect.appendChild(opt);
+    }
+
+    const TF_SECONDS = { M1: 60, M3: 180, M5: 300, M10: 600, M15: 900, M20: 1200, M30: 1800, M45: 2700, H1: 3600, H2: 7200, H3: 10800, H4: 14400, H5: 18000, H6: 21600, H8: 28800, H12: 43200, D1: 86400, D3: 259200, W1: 604800, MN: 2592000, MN3: 7776000, MN6: 15552000, MN12: 31536000 };
+    const DEFAULT_LIMITS = { MN12: 2000, MN6: 2000, MN3: 2000, MN: 2000, W1: 2500, D3: 2500, D1: 8000, H12: 4000, H8: 4000, H6: 4000, H5: 4000, H4: 4000, H3: 4000, H2: 4000, H1: 4000, M45: 4000, M30: 4000, M20: 4000, M15: 4000, M10: 4000, M5: 4000, M3: 4000, M1: 4000 };
+    const TF_LABELS = { M1: '1m', M3: '3m', M5: '5m', M10: '10m', M15: '15m', M20: '20m', M30: '30m', M45: '45m', H1: '1h', H2: '2h', H3: '3h', H4: '4h', H5: '5h', H6: '6h', H8: '8h', H12: '12h', D1: '1D', D3: '3D', W1: '1W', MN: '1M', MN3: '3M', MN6: '6M', MN12: '12M' };
+    const TF_GROUPS = [
+      { label: 'Menit', tfs: ['M1', 'M3', 'M5', 'M10', 'M15', 'M20', 'M30', 'M45'] },
+      { label: 'Jam', tfs: ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H8', 'H12'] },
+      { label: 'Hari', tfs: ['D1', 'D3', 'W1'] },
+      { label: 'Bulan', tfs: ['MN', 'MN3', 'MN6', 'MN12'] }
+    ];
+    const TF_ALL_ORDER = TF_GROUPS.flatMap(g => g.tfs);
+    const TF_FAV_KEY = 'tradenata_fav_tfs_v1';
+    const TF_DEFAULT_FAVS = ['M1', 'M5', 'M15', 'M30', 'H1', 'H4', 'D1'];
+    let favTFs = (() => {
+      try {
+        const v = JSON.parse(localStorage.getItem(TF_FAV_KEY) || 'null');
+        if (Array.isArray(v)) return v.filter(t => TF_LABELS[t]);
+      } catch (e) {}
+      return TF_DEFAULT_FAVS.slice();
+    })();
+
+    function renderTfStrip() {
+      const grp = document.getElementById('tfGroup');
+      if (!grp) return;
+      const favsHtml = favTFs.map(tf =>
+        `<button class="tb-btn" data-tf="${tf}" title="Timeframe ${TF_LABELS[tf]}">${TF_LABELS[tf]}</button>`
+      ).join('');
+      const menuHtml = TF_GROUPS.map(g => `
+        <div class="tb-pop-head">${g.label}</div>
+        <div class="tf-menu-list">${g.tfs.map(tf => {
+          const on = favTFs.includes(tf);
+          return `<div class="tf-row">
+            <button class="pill-btn tf-row-btn" data-tf="${tf}"><span>${TF_LABELS[tf]}</span></button>
+            <button class="tf-fav-btn${on ? ' fav-on' : ''}" data-fav="${tf}" title="${on ? 'Hapus dari favorit' : 'Jadikan favorit'}">${on ? '\u2665' : '\u2661'}</button>
+          </div>`;
+        }).join('')}</div>`).join('');
+      grp.innerHTML = favsHtml + `
+        <div class="tb-pop-wrap" id="tfMoreWrap">
+          <button id="tfMoreBtn" class="tb-btn" title="Pilih timeframe (bintang/harimau = favorit)">
+            <span id="tfMoreLbl">${favTFs.includes(state.tf) ? '\u22EF' : (TF_LABELS[state.tf] || state.tf)}</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="opacity:0.65"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div id="tfMorePopover" class="tb-popover tf-pop-scroll" style="min-width:216px;padding:7px">${menuHtml}</div>
+        </div>`;
+      document.querySelectorAll('#tfGroup button').forEach(b => b.classList.toggle('active', !!b.dataset.tf && b.dataset.tf === state.tf));
+      applyTfAvailability();
+    }
+
+    function toggleFavTf(tf) {
+      if (!TF_LABELS[tf]) return;
+      const i = favTFs.indexOf(tf);
+      if (i >= 0) favTFs.splice(i, 1); else favTFs.push(tf);
+      favTFs.sort((a, b) => TF_ALL_ORDER.indexOf(a) - TF_ALL_ORDER.indexOf(b));
+      try { localStorage.setItem(TF_FAV_KEY, JSON.stringify(favTFs)); } catch (e) {}
+      const wasOpen = !!(document.getElementById('tfMorePopover') && document.getElementById('tfMorePopover').classList.contains('open'));
+      renderTfStrip();
+      if (wasOpen) {
+        const pop = document.getElementById('tfMorePopover');
+        const mb = document.getElementById('tfMoreBtn');
+        if (pop) pop.classList.add('open');
+        if (mb) mb.classList.add('active');
+      }
+    }
+
+    const BT_SUPPORTED_TFS = ['M1', 'M5', 'M15', 'M30', 'H1', 'H2', 'H4', 'H8', 'H12', 'D1', 'W1'];
+    function isBittimeSymbol() { return !!(state && state.symbol && state.symbol !== 'XAUUSD_LOCAL'); }
+    function isTfAvailable(tf) { return !isBittimeSymbol() || BT_SUPPORTED_TFS.includes(tf); }
+    function applyTfAvailability() {
+      const bt = isBittimeSymbol();
+      document.querySelectorAll('#tfGroup button[data-tf]').forEach(b => {
+        const ok = isTfAvailable(b.dataset.tf);
+        b.classList.toggle('tf-unavail', !ok);
+        b.disabled = !ok;
+        b.title = ok ? '' : 'Tidak tersedia untuk data live Bittime';
+      });
+      document.querySelectorAll('#tfMorePopover .tf-row').forEach(row => {
+        const b = row.querySelector('[data-tf]');
+        const favB = row.querySelector('.tf-fav-btn');
+        const ok = b ? isTfAvailable(b.dataset.tf) : true;
+        if (favB) favB.style.display = ok ? '' : 'none';
+      });
+      const tfGrp = document.getElementById('tfGroup');
+      if (tfGrp) tfGrp.classList.toggle('tf-bt-mode', bt);
+    }
+    const IND_STORAGE_KEY = 'tradenata_ind_cfg_v2';
+
+    let defaultInds = [
+      { enabled: false, type: 'EMA', period: 20,  source: 'close', color: '#f59e0b', width: 1.6 },
+      { enabled: false, type: 'EMA', period: 50,  source: 'close', color: '#38bdf8', width: 1.6 },
+      { enabled: false, type: 'EMA', period: 200, source: 'close', color: '#a855f7', width: 1.8 }
+    ];
+    try {
+      const savedInd = JSON.parse(localStorage.getItem(IND_STORAGE_KEY) || 'null');
+      if (Array.isArray(savedInd) && savedInd.length === 3) defaultInds = savedInd;
+    } catch (e) {}
+
+    let state = {
+      symbol: 'XAUUSD_LOCAL',
+      tf: 'D1',
+      tzHours: 7,
+      tzCode: 'WIB',
+      tzLabel: 'WIB +7',
+      isLight: false,
+      rawCandles: [],
+      totalInFile: 0,
+      minFileTime: 0,
+      maxFileTime: 0,
+      loading: false,
+      showVol: (function () { try { return localStorage.getItem('tradenata_show_vol_v1') !== '0'; } catch (e) { return true; } })(),
+      indConfig: defaultInds,
+      maMaps: [new Map(), new Map(), new Map()],
+      maLast: [null, null, null]
+    };
+
+    function saveIndConfig() {
+      try { localStorage.setItem(IND_STORAGE_KEY, JSON.stringify(state.indConfig)); } catch (e) {}
+    }
+
+    let replay = {
+      dockOpen: false, selectMode: false, active: false, playing: false,
+      idx: -1, cutoffUtc: 0, speedMs: 400, autoFollow: true, timer: null, futureFetching: false
+    };
+
+    const container = document.getElementById('chartContainer');
+    const chartStage = document.getElementById('chartStage');
+    const loadingPill = document.getElementById('loadingPill');
+
+    function themeOptions(light) {
+      return {
+        layout: {
+          background: { type: 'solid', color: 'transparent' },
+          textColor: light ? '#475569' : '#94a3b8',
+          fontFamily: "'JetBrains Mono', monospace",
+          fontSize: 11,
+        },
+        grid: {
+          vertLines: { color: light ? 'rgba(15, 23, 42, 0.05)' : 'rgba(255, 255, 255, 0.032)' },
+          horzLines: { color: light ? 'rgba(15, 23, 42, 0.05)' : 'rgba(255, 255, 255, 0.032)' },
+        },
+        rightPriceScale: { borderColor: light ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.07)' },
+        timeScale: {
+          borderColor: light ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.07)',
+          timeVisible: true, secondsVisible: false,
+        },
+        crosshair: {
+          mode: TradeNataChart.CrosshairMode.Normal,
+          vertLine: { color: light ? 'rgba(100,116,139,0.5)' : 'rgba(148,163,184,0.42)', width: 1, style: TradeNataChart.LineStyle.Dashed, labelBackgroundColor: light ? '#475569' : '#363a45' },
+          horzLine: { color: light ? 'rgba(100,116,139,0.5)' : 'rgba(148,163,184,0.42)', width: 1, style: TradeNataChart.LineStyle.Dashed, labelBackgroundColor: light ? '#475569' : '#363a45' },
+        },
+      };
+    }
+
+    const chart = TradeNataChart.createChart(container, {
+      ...themeOptions(false),
+      width: container.clientWidth,
+      height: container.clientHeight,
+    });
+
+    const candleSeries = chart.addCandlestickSeries({
+      upColor: '#089981', downColor: '#f23645', borderVisible: false,
+      wickUpColor: '#089981', wickDownColor: '#f23645',
+      priceFormat: { type: 'price', precision: 2, minMove: 0.01 }
+    });
+
+    const volumeSeries = chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: '' });
+    volumeSeries.priceScale().applyOptions({ scaleMargins: { top: 0.84, bottom: 0 } });
+
+    const maSeries = [
+      chart.addLineSeries({ color: state.indConfig[0].color, lineWidth: state.indConfig[0].width, priceLineVisible: false, lastValueVisible: false }),
+      chart.addLineSeries({ color: state.indConfig[1].color, lineWidth: state.indConfig[1].width, priceLineVisible: false, lastValueVisible: false }),
+      chart.addLineSeries({ color: state.indConfig[2].color, lineWidth: state.indConfig[2].width, priceLineVisible: false, lastValueVisible: false })
+    ];
+
+    function srcPrice(row, src) {
+      if (src === 'open') return row[1];
+      if (src === 'high') return row[2];
+      if (src === 'low')  return row[3];
+      if (src === 'hl2')  return (row[2] + row[3]) / 2;
+      if (src === 'hlc3') return (row[2] + row[3] + row[4]) / 3;
+      if (src === 'ohlc4')return (row[1] + row[2] + row[3] + row[4]) / 4;
+      return row[4];
+    }
+
+    function computeMA(candles, ind, shiftSec) {
+      const out = [], map = new Map();
+      const P = Math.max(2, Number(ind.period) || 20);
+      if (!candles.length) return { out, map, last: null };
+      if (ind.type === 'SMA') {
+        let sum = 0;
+        for (let i = 0; i < candles.length; i++) {
+          const valP = srcPrice(candles[i], ind.source);
+          sum += valP;
+          if (i >= P) sum -= srcPrice(candles[i - P], ind.source);
+          if (i >= P - 1) {
+            const t = candles[i][0] + shiftSec;
+            const v = Number((sum / P).toFixed(3));
+            out.push({ time: t, value: v });
+            map.set(t, v);
+          }
+        }
+        return { out, map, last: null };
+      } else {
+        const k = 2 / (P + 1);
+        let ema = srcPrice(candles[0], ind.source);
+        for (let i = 0; i < candles.length; i++) {
+          const t = candles[i][0] + shiftSec;
+          const valP = srcPrice(candles[i], ind.source);
+          ema = i === 0 ? valP : (valP * k + ema * (1 - k));
+          if (i >= P - 1) {
+            const v = Number(ema.toFixed(3));
+            out.push({ time: t, value: v });
+            map.set(t, v);
+          }
+        }
+        return { out, map, last: ema };
+      }
+    }
+
+    function syncIndButtonsUI() {
+      state.indConfig.forEach((ind, i) => {
+        const btn = document.getElementById('btnMa' + i);
+        const dot = document.getElementById('dotMa' + i);
+        const lbl = document.getElementById('lblMa' + i);
+        btn.classList.toggle('ind-active', Boolean(ind.enabled));
+        dot.style.background = ind.color;
+        dot.style.color = ind.color;
+        lbl.textContent = `${ind.type}${ind.period}`;
+        maSeries[i].applyOptions({ color: ind.color, lineWidth: ind.width });
+      });
+    }
+
+    function applyIndConfig() {
+      syncIndButtonsUI();
+      saveIndConfig();
+      renderSeries(true);
+    }
+
+    function fmtUnix(sec) {
+      const d = new Date(sec * 1000);
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+    }
+
+    function fmtPrice(v) {
+      if (window.TradeNataChart && TradeNataChart.formatPrice) return TradeNataChart.formatPrice(v);
+      return Number(v).toFixed(2);
+    }
+
+    function updateHUD(bar, shiftedTime) {
+      if (!bar) return;
+      const [, o, h, l, c, v] = bar;
+      const diff = c - o, pct = o ? (diff / o) * 100 : 0, rng = h - l;
+      const tzLabel = state.tzLabel || (state.tzHours === 0 ? 'UTC' : `UTC+${state.tzHours}`);
+      const isIdr = state.symbol && state.symbol.endsWith('idr');
+      document.getElementById('hudTfBadge').textContent = state.tf;
+      document.getElementById('hudTime').textContent = `${fmtUnix(shiftedTime)} ${tzLabel}`;
+      document.getElementById('hO').textContent = fmtPrice(o);
+      document.getElementById('hH').textContent = fmtPrice(h);
+      document.getElementById('hL').textContent = fmtPrice(l);
+      document.getElementById('hC').textContent = fmtPrice(c);
+      document.getElementById('hRng').textContent = isIdr ? `Rp${fmtPrice(rng)}` : `$${fmtPrice(rng)}`;
+      document.getElementById('hV').textContent = Number(v).toLocaleString('en-US', { maximumFractionDigits: 4 });
+
+      const chgEl = document.getElementById('hudChg');
+      chgEl.className = 'hud-delta ' + (diff >= 0 ? 'up' : 'down');
+      chgEl.textContent = `${diff >= 0 ? '+' : ''}${fmtPrice(diff)} (${diff >= 0 ? '+' : ''}${pct.toFixed(2)}%)`;
+
+      state.indConfig.forEach((ind, i) => {
+        const el = document.getElementById('hMa' + i);
+        const val = ind.enabled ? state.maMaps[i].get(shiftedTime) : null;
+        el.style.color = ind.color;
+        el.textContent = val != null ? `${ind.type}${ind.period} ${fmtPrice(val)}` : '';
+      });
+    }
+
+    let candleByShiftedTime = new Map();
+    let activeIdxByShiftedTime = new Map();
+
+    function syncLiveBarMap(row, shiftedTime, idx) {
+      candleByShiftedTime.set(shiftedTime, row);
+      activeIdxByShiftedTime.set(shiftedTime, idx);
+    }
+
+    function getActiveCandles() {
+      if (replay.active && replay.idx >= 0 && replay.idx < state.rawCandles.length) {
+        return state.rawCandles.slice(0, replay.idx + 1);
+      }
+      return state.rawCandles;
+    }
+
+    function updateStatusBar() {
+      const activeCandles = getActiveCandles();
+      if (!activeCandles.length) return;
+      const shiftSec = state.tzHours * 3600;
+      const first = activeCandles[0], last = activeCandles[activeCandles.length - 1];
+      const tzLabel = state.tzLabel || (state.tzHours === 0 ? 'UTC' : `UTC+${state.tzHours}`);
+      const isBt = state.symbol && state.symbol !== 'XAUUSD_LOCAL';
+      const symTag = isBt ? `BITTIME LIVE ${state.symbol.toUpperCase()} · ` : '';
+      if (replay.active) {
+        document.getElementById('statusRange').textContent =
+          `${symTag}REPLAY ${state.tf} · ${fmtUnix(last[0] + shiftSec)} ${tzLabel} · ${activeCandles.length.toLocaleString('en-US')} tampil (${state.rawCandles.length.toLocaleString('en-US')} / ${state.totalInFile.toLocaleString('en-US')} bar)`;
+        document.getElementById('rpClock').textContent = `${fmtUnix(last[0] + shiftSec)} ${tzLabel}`;
+      } else {
+        document.getElementById('statusRange').textContent =
+          `${symTag}${state.tf} · ${state.rawCandles.length.toLocaleString('en-US')} / ${state.totalInFile.toLocaleString('en-US')} bar · ${fmtUnix(first[0]+shiftSec)} — ${fmtUnix(last[0]+shiftSec)} ${tzLabel}`;
+      }
+    }
+
+    function renderSeries(preserveRange = false, explicitRange = null, silent = false) {
+      const shiftSec = state.tzHours * 3600;
+      const activeCandles = getActiveCandles();
+      const cData = new Array(activeCandles.length);
+      const vData = state.showVol ? new Array(activeCandles.length) : [];
+      candleByShiftedTime = new Map();
+      activeIdxByShiftedTime = new Map();
+
+      for (let i = 0; i < activeCandles.length; i++) {
+        const row = activeCandles[i];
+        const t = row[0] + shiftSec;
+        candleByShiftedTime.set(t, row);
+        activeIdxByShiftedTime.set(t, i);
+        cData[i] = { time: t, open: row[1], high: row[2], low: row[3], close: row[4] };
+        if (state.showVol) {
+          vData[i] = { time: t, value: row[5], color: row[4] >= row[1] ? 'rgba(34,197,94,0.28)' : 'rgba(239,68,68,0.28)' };
+        }
+      }
+
+      const prevRange = explicitRange || (preserveRange ? chart.timeScale().getVisibleLogicalRange() : null);
+
+      candleSeries.setData(cData);
+      volumeSeries.setData(state.showVol ? vData : []);
+
+      state.indConfig.forEach((ind, idx) => {
+        if (ind.enabled) {
+          const res = computeMA(activeCandles, ind, shiftSec);
+          state.maMaps[idx] = res.map;
+          state.maLast[idx] = res.last;
+          maSeries[idx].setData(res.out);
+        } else {
+          state.maMaps[idx] = new Map();
+          state.maLast[idx] = null;
+          maSeries[idx].setData([]);
+        }
+      });
+
+      if (prevRange) {
+        chart.timeScale().setVisibleLogicalRange(prevRange);
+      } else if (cData.length > 0) {
+        const showBars = Math.min(cData.length, 160);
+        chart.timeScale().setVisibleLogicalRange({ from: cData.length - showBars, to: cData.length + 6 });
+      }
+
+      if (activeCandles.length > 0) {
+        const last = activeCandles[activeCandles.length - 1];
+        if (!silent) updateHUD(last, last[0] + shiftSec);
+        updateStatusBar();
+      }
+      if (window.TNPine && window.TNPine.recompute) window.TNPine.recompute();
+      if (window.TNDraw && window.TNDraw.requestDraw) window.TNDraw.requestDraw();
+    }
+
+    const MAX_BUFFER_BARS = 160000;
+    const PREFETCH_THRESHOLD = 4000;
+    let isPointerDown = false;
+    let pendingApply = null;
+
+    document.addEventListener('dragstart', (e) => {
+      if (!e.target || !e.target.closest || !e.target.closest('input, textarea')) e.preventDefault();
+    });
+
+    let panDragOriginX = 0;
+    container.addEventListener('pointerdown', (e) => {
+      isPointerDown = true;
+      panDragOriginX = e.clientX;
+    });
+    window.addEventListener('pointermove', (e) => {
+      // If user manually pans the chart while Replay Auto-Follow is active, disengage Auto-Follow
+      // so the chart NEVER fights or snaps back against the user!
+      if (isPointerDown && replay.active && replay.autoFollow && Math.abs(e.clientX - panDragOriginX) > 22) {
+        replay.autoFollow = false;
+        updateReplayUI();
+      }
+    });
+    window.addEventListener('pointerup', () => {
+      if (!isPointerDown) return;
+      isPointerDown = false;
+      flushPendingApply();
+    });
+    window.addEventListener('pointercancel', () => { isPointerDown = false; flushPendingApply(); });
+
+    function flushPendingApply() {
+      if (!pendingApply || isPointerDown) return;
+      const job = pendingApply;
+      pendingApply = null;
+      if (job.tf !== state.tf || !job.rows.length) return;
+
+      const curRange = chart.timeScale().getVisibleLogicalRange();
+      if (job.type === 'prepend') {
+        const firstT = state.rawCandles[0][0];
+        const older = job.rows.filter(r => r[0] < firstT);
+        if (!older.length) return;
+        let merged = older.concat(state.rawCandles);
+        const added = older.length;
+        const cap = replay.active ? Math.max(250000, replay.idx + added + 20000) : MAX_BUFFER_BARS;
+        if (merged.length > cap) merged = merged.slice(0, cap);
+        state.rawCandles = merged;
+        if (replay.active) replay.idx += added;
+        const newRange = curRange ? { from: curRange.from + added, to: curRange.to + added } : null;
+        renderSeries(false, newRange, true);
+      } else if (job.type === 'append') {
+        const lastT = state.rawCandles[state.rawCandles.length - 1][0];
+        const newer = job.rows.filter(r => r[0] > lastT);
+        if (!newer.length) return;
+        let merged = state.rawCandles.concat(newer);
+        let trimLeft = 0;
+        if (merged.length > MAX_BUFFER_BARS) {
+          trimLeft = merged.length - MAX_BUFFER_BARS;
+          merged = merged.slice(trimLeft);
+        }
+        state.rawCandles = merged;
+        const newRange = curRange ? { from: curRange.from - trimLeft, to: curRange.to - trimLeft } : null;
+        renderSeries(false, newRange, true);
+      }
+    }
+
+    let btNoMoreOlder = false;
+    let loadSeq = 0;
+    let activeAbort = null;
+
+    async function prependOlderCandles(forceImmediate = false) {
+      if (state.loading || !state.rawCandles.length) return;
+      const firstT = state.rawCandles[0][0];
+      const isBt = state.symbol && state.symbol !== 'XAUUSD_LOCAL';
+      if (!isBt && firstT <= state.minFileTime) return;
+      if (isBt && btNoMoreOlder) return;
+      const reqTF = state.tf;
+      const reqSym = state.symbol;
+      state.loading = true;
+      try {
+        let res;
+        if (isBt) {
+          const params = new URLSearchParams({ symbol: reqSym, tf: reqTF, to: String(firstT - 1), limit: '720' });
+          res = await fetch('/api/bittime/candles?' + params.toString());
+        } else {
+          const params = new URLSearchParams({ tf: reqTF, to: String(firstT - 1), limit: '25000', dir: 'desc' });
+          res = await fetch('/api/candles?' + params.toString());
+        }
+        const data = await res.json();
+        if (reqTF !== state.tf || reqSym !== state.symbol) return;
+        const rows = (data.candles || []).filter(r => r[0] < firstT);
+        if (!rows.length) {
+          if (isBt) btNoMoreOlder = true;
+          return;
+        }
+        if (isBt) state.totalInFile = state.rawCandles.length + rows.length;
+        pendingApply = { type: 'prepend', tf: reqTF, rows };
+        if (forceImmediate || !isPointerDown) flushPendingApply();
+      } catch (err) { console.error(err); }
+      finally { state.loading = false; }
+    }
+
+    async function appendNewerCandles(forceImmediate = false) {
+      if (state.symbol !== 'XAUUSD_LOCAL' || state.loading || !state.rawCandles.length) return;
+      const lastT = state.rawCandles[state.rawCandles.length - 1][0];
+      if (lastT >= state.maxFileTime) return;
+      const reqTF = state.tf;
+      state.loading = true;
+      try {
+        const params = new URLSearchParams({ tf: reqTF, from: String(lastT + 1), limit: '25000', dir: 'asc' });
+        const res = await fetch('/api/candles?' + params.toString());
+        const data = await res.json();
+        if (reqTF !== state.tf) return;
+        const rows = data.candles || [];
+        if (!rows.length) return;
+        pendingApply = { type: 'append', tf: reqTF, rows };
+        if (forceImmediate || !isPointerDown) flushPendingApply();
+      } catch (err) { console.error(err); }
+      finally { state.loading = false; }
+    }
+
+    let scrollCheckTimer = null;
+    chart.timeScale().subscribeVisibleLogicalRangeChange((logicalRange) => {
+      if (!logicalRange || state.loading || !state.rawCandles.length) return;
+      if (scrollCheckTimer) clearTimeout(scrollCheckTimer);
+      scrollCheckTimer = setTimeout(() => {
+        const lr = chart.timeScale().getVisibleLogicalRange();
+        if (!lr || state.loading || !state.rawCandles.length) return;
+        const isBt = state.symbol && state.symbol !== 'XAUUSD_LOCAL';
+        const leftThresh = isBt ? 120 : PREFETCH_THRESHOLD;
+        if (lr.from < leftThresh && (isBt ? !btNoMoreOlder : state.rawCandles[0][0] > state.minFileTime)) {
+          prependOlderCandles(false);
+        } else if (!isBt && !replay.active && lr.to > state.rawCandles.length - PREFETCH_THRESHOLD && state.rawCandles[state.rawCandles.length - 1][0] < state.maxFileTime) {
+          appendNewerCandles(false);
+        }
+      }, 180);
+    });
+
+    async function loadCandles(opts = {}) {
+      const seq = ++loadSeq;
+      if (activeAbort) { try { activeAbort.abort(); } catch (e) {} }
+      activeAbort = new AbortController();
+      pendingApply = null;
+      btNoMoreOlder = false;
+      state.loading = true;
+      loadingPill.style.display = 'inline-flex';
+      try {
+        const tf = opts.tf || state.tf;
+        let res;
+        if (state.symbol && state.symbol !== 'XAUUSD_LOCAL') {
+          const btLimit = opts.limit || 1000;
+          const params = new URLSearchParams({ symbol: state.symbol, tf, limit: String(btLimit) });
+          res = await fetch('/api/bittime/candles?' + params.toString(), { signal: activeAbort.signal });
+        } else {
+          const limit = opts.limit || DEFAULT_LIMITS[tf] || 10000;
+          const params = new URLSearchParams({ tf, limit: String(limit) });
+          if (opts.from != null) params.set('from', String(opts.from));
+          if (opts.to != null) params.set('to', String(opts.to));
+          if (opts.dir) params.set('dir', opts.dir);
+          res = await fetch('/api/candles?' + params.toString(), { signal: activeAbort.signal });
+        }
+        const data = await res.json();
+        if (seq !== loadSeq) return;
+        if (data.error) throw new Error(data.error);
+
+        state.tf = tf;
+        state.totalInFile = data.total;
+        state.minFileTime = data.minTime;
+        state.maxFileTime = data.maxTime;
+        state.rawCandles = data.candles || [];
+
+        document.querySelectorAll('#tfGroup button').forEach(b => b.classList.toggle('active', b.dataset.tf === tf));
+        updateTfMoreLabel(tf);
+        renderSeries(false);
+        if (opts.focusStart && state.rawCandles.length > 0) {
+          chart.timeScale().setVisibleLogicalRange({ from: 0, to: Math.min(state.rawCandles.length, 160) });
+        }
+        if (window.TNBittime && window.TNBittime.onTimeframeChange) {
+          window.TNBittime.onTimeframeChange(tf);
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        if (seq === loadSeq) {
+          document.getElementById('statusRange').textContent = 'Error memuat data: ' + err.message;
+        }
+      } finally {
+        if (seq === loadSeq) {
+          state.loading = false;
+          loadingPill.style.display = 'none';
+        }
+      }
+    }
+
+    // ==================== BAR REPLAY ENGINE ====================
+    const replayToggleBtn = document.getElementById('replayToggleBtn');
+    const replayDock = document.getElementById('replayDock');
+    const replayBanner = document.getElementById('replayBanner');
+    const replayOverlay = document.getElementById('replayOverlay');
+    const replayCutLine = document.getElementById('replayCutLine');
+    const replayCutShade = document.getElementById('replayCutShade');
+    const replayCutBadge = document.getElementById('replayCutBadge');
+    const rpCutBtn = document.getElementById('rpCutBtn');
+    const rpPlayBtn = document.getElementById('rpPlayBtn');
+    const rpPlayIcon = document.getElementById('rpPlayIcon');
+    const rpPlayLabel = document.getElementById('rpPlayLabel');
+    const rpStepFwdBtn = document.getElementById('rpStepFwdBtn');
+    const rpStepBackBtn = document.getElementById('rpStepBackBtn');
+    const rpSpeedSelect = document.getElementById('rpSpeedSelect');
+    const rpFollowBtn = document.getElementById('rpFollowBtn');
+    const rpExitBtn = document.getElementById('rpExitBtn');
+    const rpClock = document.getElementById('rpClock');
+
+    const PLAY_SVG = '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
+    const PAUSE_SVG = '<rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect>';
+    let playSessionId = 0;
+
+    function updateReplayUI() {
+      replayToggleBtn.classList.toggle('replay-on', replay.dockOpen);
+      replayDock.style.display = replay.dockOpen ? 'flex' : 'none';
+      replayBanner.style.display = replay.selectMode ? 'inline-flex' : 'none';
+      replayOverlay.style.display = replay.selectMode ? 'block' : 'none';
+      if (!replay.selectMode) {
+        replayCutLine.style.display = 'none';
+        replayCutShade.style.display = 'none';
+      }
+      rpCutBtn.classList.toggle('cut-active', replay.selectMode);
+      rpPlayIcon.innerHTML = replay.playing ? PAUSE_SVG : PLAY_SVG;
+      rpPlayLabel.textContent = replay.playing ? 'Pause' : 'Play';
+      rpFollowBtn.classList.toggle('ind-active', replay.autoFollow);
+
+      if (!replay.active) rpClock.textContent = 'Pilih titik potong...';
+      else if (state.rawCandles[replay.idx]) {
+        const tzLabel = state.tzLabel || (state.tzHours === 0 ? 'UTC' : `UTC+${state.tzHours}`);
+        rpClock.textContent = `${fmtUnix(state.rawCandles[replay.idx][0] + state.tzHours * 3600)} ${tzLabel}`;
+      }
+    }
+
+    function setSelectMode(on) {
+      if (on) {
+        pauseReplay();
+        if (window.TNDraw && window.TNDraw.drawState.tool !== 'cursor') {
+          window.TNDraw.setDrawingTool('cursor');
+        }
+      }
+      replay.selectMode = Boolean(on);
+      container.style.cursor = replay.selectMode ? 'crosshair' : '';
+      updateReplayUI();
+    }
+
+    function pauseReplay() {
+      playSessionId++;
+      replay.playing = false;
+      if (replay.timer) { clearTimeout(replay.timer); replay.timer = null; }
+      updateReplayUI();
+    }
+
+    async function prefetchReplayFuture() {
+      if (replay.futureFetching || !state.rawCandles.length) return;
+      const lastT = state.rawCandles[state.rawCandles.length - 1][0];
+      if (lastT >= state.maxFileTime) return;
+      const reqTF = state.tf;
+      replay.futureFetching = true;
+      try {
+        const params = new URLSearchParams({ tf: reqTF, from: String(lastT + 1), limit: '25000', dir: 'asc' });
+        const res = await fetch('/api/candles?' + params.toString());
+        const data = await res.json();
+        if (reqTF !== state.tf || !replay.dockOpen) return;
+        const newer = (data.candles || []).filter(r => r[0] > lastT);
+        if (newer.length) { state.rawCandles = state.rawCandles.concat(newer); updateStatusBar(); }
+      } catch (err) { console.error(err); }
+      finally { replay.futureFetching = false; }
+    }
+
+    function maybePrefetchReplayFuture() {
+      if (!replay.active || replay.futureFetching || !state.rawCandles.length) return;
+      if ((state.rawCandles.length - 1 - replay.idx) < 4000 && state.rawCandles[state.rawCandles.length - 1][0] < state.maxFileTime) {
+        prefetchReplayFuture();
+      }
+    }
+
+    function cutReplayAtIndex(idx) {
+      if (!state.rawCandles.length) return;
+      pauseReplay();
+      const clamped = Math.max(0, Math.min(idx, state.rawCandles.length - 1));
+      replay.dockOpen = true;
+      replay.active = true;
+      replay.idx = clamped;
+      replay.cutoffUtc = state.rawCandles[clamped][0];
+      setSelectMode(false);
+
+      const lr = chart.timeScale().getVisibleLogicalRange();
+      const span = lr ? Math.max(30, lr.to - lr.from) : 160;
+      const rightMargin = Math.max(10, Math.round(span * 0.22));
+      renderSeries(false, { from: clamped - span + rightMargin, to: clamped + rightMargin }, false);
+      updateReplayUI();
+      maybePrefetchReplayFuture();
+    }
+
+    function updateIncrementalMA(maIdx, barIdx, shiftedTime, row) {
+      const ind = state.indConfig[maIdx];
+      if (!ind.enabled) return;
+      const P = Math.max(2, Number(ind.period) || 20);
+      if (ind.type === 'SMA' || barIdx === 0 || state.maLast[maIdx] == null) {
+        if (barIdx >= P - 1) {
+          let sum = 0;
+          for (let j = barIdx - P + 1; j <= barIdx; j++) sum += srcPrice(state.rawCandles[j], ind.source);
+          const v = Number((sum / P).toFixed(3));
+          state.maMaps[maIdx].set(shiftedTime, v);
+          maSeries[maIdx].update({ time: shiftedTime, value: v });
+        }
+        return;
+      }
+      const k = 2 / (P + 1);
+      const valP = srcPrice(row, ind.source);
+      state.maLast[maIdx] = valP * k + state.maLast[maIdx] * (1 - k);
+      if (barIdx >= P - 1) {
+        const v = Number(state.maLast[maIdx].toFixed(3));
+        state.maMaps[maIdx].set(shiftedTime, v);
+        maSeries[maIdx].update({ time: shiftedTime, value: v });
+      }
+    }
+
+    async function stepForward() {
+      if (!state.rawCandles.length) return false;
+      if (!replay.active) {
+        const active = getActiveCandles();
+        const lr = chart.timeScale().getVisibleLogicalRange();
+        const rightIdx = lr ? Math.min(active.length - 1, Math.floor(lr.to)) : active.length - 1;
+        cutReplayAtIndex(Math.max(0, rightIdx - 60));
+      }
+      if (replay.idx + 1 >= state.rawCandles.length) {
+        if (state.rawCandles[state.rawCandles.length - 1][0] < state.maxFileTime) await prefetchReplayFuture();
+        if (replay.idx + 1 >= state.rawCandles.length) {
+          pauseReplay(); rpClock.textContent = 'Selesai (ujung data)'; return false;
+        }
+      }
+
+      replay.idx++;
+      const row = state.rawCandles[replay.idx];
+      replay.cutoffUtc = row[0];
+      const shiftSec = state.tzHours * 3600, t = row[0] + shiftSec;
+      candleByShiftedTime.set(t, row);
+      activeIdxByShiftedTime.set(t, replay.idx);
+      candleSeries.update({ time: t, open: row[1], high: row[2], low: row[3], close: row[4] });
+      if (state.showVol) {
+        volumeSeries.update({ time: t, value: row[5], color: row[4] >= row[1] ? 'rgba(34,197,94,0.28)' : 'rgba(239,68,68,0.28)' });
+      }
+      [0, 1, 2].forEach(mi => updateIncrementalMA(mi, replay.idx, t, row));
+      updateHUD(row, t);
+      updateStatusBar();
+
+      if (replay.autoFollow && !isPointerDown) {
+        const lr = chart.timeScale().getVisibleLogicalRange();
+        if (lr) {
+          const span = Math.max(20, lr.to - lr.from);
+          if (replay.idx > lr.to - Math.max(3, span * 0.12) || replay.idx < lr.from) {
+            const rightMargin = Math.max(8, Math.round(span * 0.20));
+            chart.timeScale().setVisibleLogicalRange({ from: replay.idx - span + rightMargin, to: replay.idx + rightMargin });
+          }
+        }
+      }
+      maybePrefetchReplayFuture();
+      if (window.TNPine && window.TNPine.recompute) window.TNPine.recompute();
+      if (window.TNDraw && window.TNDraw.requestDraw) window.TNDraw.requestDraw();
+      return true;
+    }
+
+    function stepBackward() {
+      pauseReplay();
+      if (!replay.active || replay.idx <= 0) return;
+      replay.idx--;
+      replay.cutoffUtc = state.rawCandles[replay.idx][0];
+      renderSeries(true, null, false);
+      updateReplayUI();
+    }
+
+    function startReplay() {
+      if (replay.playing) return;
+      if (!replay.active) {
+        const active = getActiveCandles();
+        if (!active.length) return;
+        const lr = chart.timeScale().getVisibleLogicalRange();
+        const rightIdx = lr ? Math.min(active.length - 1, Math.floor(lr.to)) : active.length - 1;
+        cutReplayAtIndex(Math.max(0, rightIdx - 60));
+      }
+      setSelectMode(false);
+      replay.playing = true;
+      updateReplayUI();
+      const sid = ++playSessionId;
+      async function loop() {
+        if (!replay.playing || sid !== playSessionId) return;
+        const t0 = performance.now();
+        const ok = await stepForward();
+        if (!ok || !replay.playing || sid !== playSessionId) return;
+        replay.timer = setTimeout(loop, Math.max(15, replay.speedMs - (performance.now() - t0)));
+      }
+      replay.timer = setTimeout(loop, Math.min(60, replay.speedMs));
+    }
+
+    function togglePlay() { if (replay.playing) pauseReplay(); else startReplay(); }
+
+    async function loadReplayAtTimestamp(tf, cutoffUtc) {
+      if (state.loading) return;
+      pauseReplay(); setSelectMode(false); pendingApply = null;
+      state.loading = true; loadingPill.style.display = 'inline-flex';
+      try {
+        if (tf === 'D1' || tf === 'H4') {
+          const res = await fetch(`/api/candles?tf=${tf}&limit=${DEFAULT_LIMITS[tf]}&dir=desc`);
+          const data = await res.json();
+          if (data.error) throw new Error(data.error);
+          state.tf = tf; state.totalInFile = data.total; state.minFileTime = data.minTime; state.maxFileTime = data.maxTime;
+          state.rawCandles = data.candles || [];
+        } else {
+          const [pastRes, futRes] = await Promise.all([
+            fetch(`/api/candles?tf=${tf}&to=${cutoffUtc}&limit=15000&dir=desc`),
+            fetch(`/api/candles?tf=${tf}&from=${cutoffUtc + 1}&limit=20000&dir=asc`)
+          ]);
+          const [pastData, futData] = await Promise.all([pastRes.json(), futRes.json()]);
+          state.tf = tf; state.totalInFile = pastData.total; state.minFileTime = pastData.minTime; state.maxFileTime = pastData.maxTime;
+          state.rawCandles = (pastData.candles || []).concat(futData.candles || []);
+        }
+        document.querySelectorAll('#tfGroup button').forEach(b => b.classList.toggle('active', b.dataset.tf === tf));
+        updateTfMoreLabel(tf);
+        if (!state.rawCandles.length) return;
+        let cutIdx = 0;
+        for (let i = state.rawCandles.length - 1; i >= 0; i--) {
+          if (state.rawCandles[i][0] <= cutoffUtc) { cutIdx = i; break; }
+        }
+        replay.dockOpen = true; replay.active = true; replay.idx = cutIdx; replay.cutoffUtc = state.rawCandles[cutIdx][0];
+        renderSeries(false, { from: cutIdx - 125, to: cutIdx + 35 }, false);
+        updateReplayUI();
+      } catch (err) {
+        document.getElementById('statusRange').textContent = 'Error Replay: ' + err.message;
+      } finally {
+        state.loading = false; loadingPill.style.display = 'none';
+      }
+    }
+
+    function exitReplay() {
+      pauseReplay(); setSelectMode(false);
+      replay.dockOpen = false; replay.active = false; replay.idx = -1;
+      updateReplayUI();
+      if (state.rawCandles.length && state.rawCandles[state.rawCandles.length - 1][0] >= state.maxFileTime) renderSeries(false);
+      else loadCandles({ tf: state.tf, dir: 'desc' });
+    }
+
+    replayToggleBtn.addEventListener('click', () => { replayToggleBtn.blur(); if (replay.dockOpen) exitReplay(); else { replay.dockOpen = true; setSelectMode(true); } });
+    rpCutBtn.addEventListener('click', () => { rpCutBtn.blur(); setSelectMode(!replay.selectMode); });
+    rpPlayBtn.addEventListener('click', () => { rpPlayBtn.blur(); togglePlay(); });
+    rpStepFwdBtn.addEventListener('click', () => { rpStepFwdBtn.blur(); pauseReplay(); stepForward(); });
+    rpStepBackBtn.addEventListener('click', () => { rpStepBackBtn.blur(); stepBackward(); });
+    rpSpeedSelect.addEventListener('change', e => { replay.speedMs = Number(e.target.value) || 400; rpSpeedSelect.blur(); });
+    rpFollowBtn.addEventListener('click', () => {
+      replay.autoFollow = !replay.autoFollow;
+      rpFollowBtn.blur();
+      updateReplayUI();
+      if (replay.autoFollow && replay.active && replay.idx >= 0) {
+        const lr = chart.timeScale().getVisibleLogicalRange();
+        const span = lr ? Math.max(30, lr.to - lr.from) : 140;
+        const rightMargin = Math.max(10, Math.round(span * 0.20));
+        chart.timeScale().setVisibleLogicalRange({ from: replay.idx - span + rightMargin, to: replay.idx + rightMargin });
+      }
+    });
+    rpExitBtn.addEventListener('click', () => { rpExitBtn.blur(); exitReplay(); });
+
+    chart.subscribeClick(param => {
+      if (!replay.selectMode || !param) return;
+      const activeCandles = getActiveCandles();
+      if (!activeCandles.length) return;
+      let targetIdx = -1;
+      if (param.time != null && activeIdxByShiftedTime.has(param.time)) targetIdx = activeIdxByShiftedTime.get(param.time);
+      else if (param.logical != null) targetIdx = Math.max(0, Math.min(activeCandles.length - 1, Math.round(param.logical)));
+      if (targetIdx >= 0) cutReplayAtIndex(targetIdx);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      if (e.key === 'Escape' && replay.selectMode) {
+        e.preventDefault(); setSelectMode(false);
+        if (!replay.active) { replay.dockOpen = false; updateReplayUI(); }
+        return;
+      }
+      if (!replay.dockOpen) return;
+      if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+      else if (e.code === 'ArrowRight') { e.preventDefault(); pauseReplay(); stepForward(); }
+      else if (e.code === 'ArrowLeft')  { e.preventDefault(); stepBackward(); }
+    });
+
+    chart.subscribeCrosshairMove(param => {
+      if (replay.selectMode) {
+        if (!param || !param.point || param.point.x < 0 || param.point.y < 0) {
+          replayCutLine.style.display = 'none'; replayCutShade.style.display = 'none';
+        } else {
+          const x = Math.round(param.point.x);
+          replayCutLine.style.display = 'block'; replayCutShade.style.display = 'block';
+          replayCutLine.style.left = x + 'px'; replayCutShade.style.left = x + 'px';
+          const tzLabel = state.tzLabel || (state.tzHours === 0 ? 'UTC' : `UTC+${state.tzHours}`);
+          replayCutBadge.textContent = param.time != null ? `Potong · ${fmtUnix(param.time)} ${tzLabel}` : 'Klik untuk potong';
+        }
+      }
+      if (!param || param.time == null) {
+        const active = getActiveCandles();
+        if (active.length) updateHUD(active[active.length - 1], active[active.length - 1][0] + state.tzHours * 3600);
+        return;
+      }
+      const row = candleByShiftedTime.get(param.time);
+      if (row) updateHUD(row, param.time);
+    });
+
+    renderTfStrip();
+    document.getElementById('tfGroup').addEventListener('click', (e) => {
+      const favBtn = e.target.closest('[data-fav]');
+      if (favBtn) { e.stopPropagation(); toggleFavTf(favBtn.dataset.fav); return; }
+      const moreBtn = e.target.closest('#tfMoreBtn');
+      if (moreBtn) {
+        e.stopPropagation();
+        const pop = document.getElementById('tfMorePopover');
+        const willOpen = pop && !pop.classList.contains('open');
+        closeTopPopovers();
+        if (willOpen) { pop.classList.add('open'); moreBtn.classList.add('active'); }
+        return;
+      }
+      const btn = e.target.closest('#tfGroup button[data-tf]');
+      if (!btn || btn.disabled) return;
+      closeTopPopovers();
+      const tf = btn.dataset.tf;
+      if (replay.active && replay.cutoffUtc > 0) loadReplayAtTimestamp(tf, replay.cutoffUtc);
+      else loadCandles({ tf, dir: 'desc' });
+    });
+
+    function jumpToDate(dateStr) {
+      if (!dateStr) return;
+      const unix = Math.floor(Date.parse(dateStr + 'T00:00:00Z') / 1000);
+      if (isNaN(unix)) return;
+      if (replay.dockOpen) { loadReplayAtTimestamp(state.tf, unix); return; }
+      if (state.tf === 'D1' || state.tf === 'H4') {
+        const shiftSec = state.tzHours * 3600, target = unix + shiftSec;
+        let idx = state.rawCandles.findIndex(r => (r[0] + shiftSec) >= target);
+        if (idx < 0) idx = state.rawCandles.length - 1;
+        chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, idx - 30), to: idx + 120 });
+      } else {
+        loadCandles({ tf: state.tf, from: unix, dir: 'asc', focusStart: true });
+      }
+    }
+
+    // Topbar Popovers (Chart Type, Indicators & Date Jump)
+    const chartTypeBtn = document.getElementById('chartTypeBtn');
+    const chartTypePopover = document.getElementById('chartTypePopover');
+    const chartTypeLbl = document.getElementById('chartTypeLbl');
+    const chartTypeIcon = document.getElementById('chartTypeIcon');
+    const CHART_TYPE_META = {
+      candles:             { lbl: 'Candles',   ic: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5v14M7 9h4v6H7zM15 3v18M13 7h4v8h-4z"/></svg>' },
+      hollow:              { lbl: 'Hollow',    ic: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4v4m0 8v4M7 8h4v8H7zM15 5v14M13 9h4v6h-4z" fill="none"/></svg>' },
+      bars:                { lbl: 'Bars',      ic: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 4v16M5 9h3M8 14h3M16 6v12M13 12h3M16 8h3"/></svg>' },
+      vol_candles:         { lbl: 'Vol Candle',ic: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4v16M4 8h6v7H4zM17 6v12M15.5 9h3v6h-3z"/></svg>' },
+      high_low:            { lbl: 'High-Low',  ic: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="4" height="12" rx="1"/><rect x="14" y="4" width="4" height="10" rx="1"/></svg>' },
+      line:                { lbl: 'Line',      ic: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/></svg>' },
+      line_markers:        { lbl: 'Markers',   ic: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 17 9 11 13 15 21 7"/><circle cx="9" cy="11" r="1.8" fill="currentColor"/><circle cx="13" cy="15" r="1.8" fill="currentColor"/></svg>' },
+      stepline:            { lbl: 'Step Line', ic: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 17 8 17 8 11 14 11 14 14 21 14 21 7"/></svg>' },
+      area:                { lbl: 'Area',      ic: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8v12H3z" fill="currentColor" fill-opacity="0.2"/></svg>' },
+      baseline:            { lbl: 'Baseline',  ic: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12" stroke-dasharray="2 2"/><polyline points="3 16 7 8 11 12 15 17 21 7"/></svg>' },
+      columns:             { lbl: 'Columns',   ic: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 20v-7M12 20V5M18 20v-11"/></svg>' },
+      heikin_ashi:         { lbl: 'Heikin Ashi',ic:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10v8M5 12h4v4H5zM13 6v12M11 8h4v6h-4zM19 4v10M17 6h4v5h-4z"/></svg>' },
+      renko:               { lbl: 'Renko',     ic: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="14" width="5" height="5"/><rect x="8" y="9" width="5" height="5"/><rect x="13" y="4" width="5" height="5"/><rect x="18" y="9" width="4" height="5"/></svg>' },
+      orderflow_footprint: { lbl: 'Footprint', ic: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="6" width="7" height="12" rx="1"/><line x1="3" y1="10" x2="10" y2="10"/><line x1="3" y1="14" x2="10" y2="14"/><line x1="14" y1="12" x2="21" y2="12"/></svg>' },
+      orderflow_delta:     { lbl: 'Delta Flow',ic: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="2"><polygon points="12 4 21 19 3 19"/></svg>' }
+    };
+
+    const indPopBtn = document.getElementById('indPopBtn');
+    const indPopover = document.getElementById('indPopover');
+    const datePopBtn = document.getElementById('datePopBtn');
+    const datePopover = document.getElementById('datePopover');
+    function updateTfMoreLabel(tf) {
+      const lbl = document.getElementById('tfMoreLbl');
+      // kalau TF aktif sudah tampil sebagai tombol favorit di strip, tombol 'more' cukup ikon elipsis (hindari label ganda '1D 1D')
+      const isFav = (typeof favTFs !== 'undefined') && favTFs.includes(tf);
+      if (lbl) lbl.textContent = isFav ? '\u22EF' : (TF_LABELS[tf] || tf);
+      if (typeof applyTfAvailability === 'function') applyTfAvailability();
+    }
+
+    function closeTopPopovers() {
+      const tzP = document.getElementById('tzPopover'); if (tzP) tzP.classList.remove('open');
+      if (chartTypePopover) chartTypePopover.classList.remove('open');
+      if (chartTypeBtn) chartTypeBtn.classList.remove('active');
+      indPopover.classList.remove('open');
+      datePopover.classList.remove('open');
+      const tfPop = document.getElementById('tfMorePopover');
+      const tfBtnEl = document.getElementById('tfMoreBtn');
+      if (tfPop) tfPop.classList.remove('open');
+      indPopBtn.classList.remove('active');
+      datePopBtn.classList.remove('active');
+      if (tfBtnEl) tfBtnEl.classList.remove('active');
+    }
+
+    function applyChartType(ct, persist = true) {
+      if (!CHART_TYPE_META[ct]) ct = 'candles';
+      chart.setChartType(ct);
+      chartTypeLbl.textContent = CHART_TYPE_META[ct].lbl;
+      chartTypeIcon.innerHTML = CHART_TYPE_META[ct].ic;
+      chartTypePopover.querySelectorAll('.ct-opt').forEach(b => b.classList.toggle('active', b.dataset.ct === ct));
+      if (persist) { try { localStorage.setItem('tradenata_chart_type_v1', ct); } catch (e) {} }
+    }
+
+    chartTypeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !chartTypePopover.classList.contains('open');
+      closeTopPopovers();
+      if (willOpen) { chartTypePopover.classList.add('open'); chartTypeBtn.classList.add('active'); }
+    });
+    chartTypePopover.querySelectorAll('.ct-opt').forEach(opt => {
+      opt.addEventListener('click', () => {
+        applyChartType(opt.dataset.ct, true);
+        closeTopPopovers();
+      });
+    });
+    try {
+      const savedCt = localStorage.getItem('tradenata_chart_type_v1');
+      if (savedCt && CHART_TYPE_META[savedCt]) applyChartType(savedCt, false);
+    } catch (e) {}
+    indPopBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !indPopover.classList.contains('open');
+      closeTopPopovers();
+      if (willOpen) { indPopover.classList.add('open'); indPopBtn.classList.add('active'); }
+    });
+    datePopBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !datePopover.classList.contains('open');
+      closeTopPopovers();
+      if (willOpen) { datePopover.classList.add('open'); datePopBtn.classList.add('active'); }
+    });
+    document.getElementById('btnIndSettings').addEventListener('click', closeTopPopovers);
+    document.getElementById('goDateBtn').addEventListener('click', () => {
+      jumpToDate(document.getElementById('datePicker').value);
+      closeTopPopovers();
+    });
+    document.getElementById('datePicker').addEventListener('change', e => jumpToDate(e.target.value));
+    yearSelect.addEventListener('change', () => {
+      if (!yearSelect.value) return;
+      const d = `${yearSelect.value}-01-02`;
+      document.getElementById('datePicker').value = d;
+      jumpToDate(d);
+      closeTopPopovers();
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.tb-pop-wrap')) closeTopPopovers();
+    });
+
+    // Zona Waktu (popover ala TradingView: banyak zona + pencarian) + Live Footer Clock
+    const tzToggleBtn = document.getElementById('tzToggleBtn');
+    const tzPopover = document.getElementById('tzPopover');
+    const tzListEl = document.getElementById('tzList');
+    const tzSearchEl = document.getElementById('tzSearch');
+    const liveClockTxt = document.getElementById('liveClockTxt');
+
+    // offset (jam) zona terhadap UTC saat ini — via Intl, jadi DST musiman ikut (mis. New York -4/-5)
+    function tzOffsetNow(iana) {
+      if (!iana || iana === 'UTC') return 0;
+      try {
+        const now = new Date();
+        const dtf = new Intl.DateTimeFormat('en-US', { timeZone: iana, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const p = {}; dtf.formatToParts(now).forEach(x => { p[x.type] = x.value; });
+        const asUTC = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second);
+        let mins = Math.round((asUTC - now.getTime()) / 60000);
+        const sign = mins >= 0 ? 1 : -1;
+        mins = Math.round(Math.abs(mins) / 15) * 15 * sign;
+        return mins / 60;
+      } catch (e) { return 0; }
+    }
+    function tzOffStr(h) {
+      if (h === 0) return 'UTC';
+      const a = Math.abs(h); const hh = Math.floor(a); const mm = Math.round((a - hh) * 60);
+      return 'UTC' + (h > 0 ? '+' : '-') + hh + (mm ? ':' + String(mm).padStart(2, '0') : '');
+    }
+    const TZ_ZONES = [
+      { g: 'Umum', c: 'UTC', z: 'UTC', tz: 'UTC', code: 'UTC' },
+      { g: 'Umum', c: 'Jakarta (WIB)', z: 'Asia/Jakarta', tz: 'Asia/Jakarta', code: 'WIB' },
+      { g: 'Amerika', c: 'New York', z: 'USA', tz: 'America/New_York', code: 'NY' },
+      { g: 'Amerika', c: 'Chicago', z: 'USA', tz: 'America/Chicago', code: 'CHI' },
+      { g: 'Amerika', c: 'Denver', z: 'USA', tz: 'America/Denver', code: 'DEN' },
+      { g: 'Amerika', c: 'Los Angeles', z: 'USA', tz: 'America/Los_Angeles', code: 'LA' },
+      { g: 'Amerika', c: 'Toronto', z: 'Kanada', tz: 'America/Toronto', code: 'TOR' },
+      { g: 'Amerika', c: 'Vancouver', z: 'Kanada', tz: 'America/Vancouver', code: 'VAN' },
+      { g: 'Amerika', c: 'Mexico City', z: 'Meksiko', tz: 'America/Mexico_City', code: 'MEX' },
+      { g: 'Amerika', c: 'São Paulo', z: 'Brasil', tz: 'America/Sao_Paulo', code: 'SAO' },
+      { g: 'Amerika', c: 'Buenos Aires', z: 'Argentina', tz: 'America/Argentina/Buenos_Aires', code: 'BUE' },
+      { g: 'Eropa', c: 'London', z: 'Inggris', tz: 'Europe/London', code: 'LDN' },
+      { g: 'Eropa', c: 'Frankfurt', z: 'Jerman', tz: 'Europe/Berlin', code: 'FRA' },
+      { g: 'Eropa', c: 'Paris', z: 'Prancis', tz: 'Europe/Paris', code: 'PAR' },
+      { g: 'Eropa', c: 'Zurich', z: 'Swiss', tz: 'Europe/Zurich', code: 'ZRH' },
+      { g: 'Eropa', c: 'Moscow', z: 'Rusia', tz: 'Europe/Moscow', code: 'MOS' },
+      { g: 'Eropa', c: 'Istanbul', z: 'Turki', tz: 'Europe/Istanbul', code: 'IST' },
+      { g: 'Timur Tengah', c: 'Dubai', z: 'UEA', tz: 'Asia/Dubai', code: 'DXB' },
+      { g: 'Timur Tengah', c: 'Riyadh', z: 'Arab Saudi', tz: 'Asia/Riyadh', code: 'RUH' },
+      { g: 'Timur Tengah', c: 'Tel Aviv', z: 'Israel', tz: 'Asia/Jerusalem', code: 'TLV' },
+      { g: 'Asia', c: 'Karachi', z: 'Pakistan', tz: 'Asia/Karachi', code: 'KHI' },
+      { g: 'Asia', c: 'Mumbai', z: 'India', tz: 'Asia/Kolkata', code: 'MUM' },
+      { g: 'Asia', c: 'Dhaka', z: 'Bangladesh', tz: 'Asia/Dhaka', code: 'DAC' },
+      { g: 'Asia', c: 'Bangkok', z: 'Thailand', tz: 'Asia/Bangkok', code: 'BKK' },
+      { g: 'Asia', c: 'Singapore', z: 'Singapura', tz: 'Asia/Singapore', code: 'SIN' },
+      { g: 'Asia', c: 'Kuala Lumpur', z: 'Malaysia', tz: 'Asia/Kuala_Lumpur', code: 'KUL' },
+      { g: 'Asia', c: 'Hong Kong', z: 'Hong Kong', tz: 'Asia/Hong_Kong', code: 'HKG' },
+      { g: 'Asia', c: 'Shanghai', z: 'China', tz: 'Asia/Shanghai', code: 'SHA' },
+      { g: 'Asia', c: 'Taipei', z: 'Taiwan', tz: 'Asia/Taipei', code: 'TPE' },
+      { g: 'Asia', c: 'Seoul', z: 'Korea Selatan', tz: 'Asia/Seoul', code: 'SEL' },
+      { g: 'Asia', c: 'Tokyo', z: 'Jepang', tz: 'Asia/Tokyo', code: 'TYO' },
+      { g: 'Pasifik', c: 'Sydney', z: 'Australia', tz: 'Australia/Sydney', code: 'SYD' },
+      { g: 'Pasifik', c: 'Auckland', z: 'Selandia Baru', tz: 'Pacific/Auckland', code: 'AKL' },
+      { g: 'Afrika', c: 'Cairo', z: 'Mesir', tz: 'Africa/Cairo', code: 'CAI' },
+      { g: 'Afrika', c: 'Johannesburg', z: 'Afrika Selatan', tz: 'Africa/Johannesburg', code: 'JNB' },
+      { g: 'Afrika', c: 'Lagos', z: 'Nigeria', tz: 'Africa/Lagos', code: 'LOS' }
+    ];
+    TZ_ZONES.forEach(x => { x.off = tzOffsetNow(x.tz); });
+
+    function tzCurKey() { return state.tzIana || 'Asia/Jakarta'; }
+    function applyTZ(z, save) {
+      state.tzHours = z.off;
+      state.tzCode = z.code;
+      state.tzIana = z.tz;
+      // label tombol singkat: "WIB +7", "NY -4", "UTC"
+      const offTxt = z.off === 0 ? '' : ((z.off > 0 ? '+' : '-') + String(Math.abs(z.off)).replace('.5', ':30'));
+      state.tzLabel = z.code === 'UTC' ? 'UTC' : (z.code + ' ' + offTxt).trim();
+      tzToggleBtn.textContent = state.tzLabel;
+      if (save) { try { localStorage.setItem('tradenata_tz_v1', JSON.stringify({ tz: z.tz, code: z.code })); } catch (e) {} }
+      renderSeries(true); updateReplayUI(); updateLiveClock();
+    }
+    function renderTZList(filter) {
+      const f = (filter || '').trim().toLowerCase();
+      tzListEl.innerHTML = '';
+      let lastG = '', shown = 0;
+      TZ_ZONES.forEach(z => {
+        const hay = (z.c + ' ' + z.z + ' ' + tzOffStr(z.off)).toLowerCase();
+        if (f && hay.indexOf(f) === -1) return;
+        if (z.g !== lastG) { const gd = document.createElement('div'); gd.className = 'tz-group'; gd.textContent = z.g; tzListEl.appendChild(gd); lastG = z.g; }
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'tz-row' + (z.tz === tzCurKey() ? ' active' : '');
+        const nm = document.createElement('span'); nm.textContent = z.c + ' (' + z.z + ')';
+        const of = document.createElement('span'); of.className = 'tz-off'; of.textContent = tzOffStr(z.off);
+        b.append(nm, of);
+        b.addEventListener('click', () => { applyTZ(z, true); closeTZPop(); });
+        tzListEl.appendChild(b); shown++;
+      });
+      if (!shown) { const e = document.createElement('div'); e.className = 'tz-empty'; e.textContent = 'Zona tidak ditemukan'; tzListEl.appendChild(e); }
+    }
+    function openTZPop() { renderTZList(''); tzSearchEl.value = ''; tzPopover.classList.add('open'); tzPopover.classList.add('open'); setTimeout(() => tzSearchEl.focus(), 30); }
+    function closeTZPop() { tzPopover.classList.remove('open'); }
+    tzSearchEl.addEventListener('input', () => renderTZList(tzSearchEl.value));
+    tzToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !tzPopover.classList.contains('open');
+      closeTopPopovers();
+      if (willOpen) openTZPop(); else closeTZPop();
+    });
+    tzPopover.addEventListener('click', (e) => e.stopPropagation());
+    // API zona waktu untuk Settings & panel lain
+    window.TNTz = {
+      zones: TZ_ZONES,
+      current: function () { return { tz: state.tzIana || 'Asia/Jakarta', label: state.tzLabel || 'WIB +7', off: state.tzHours }; },
+      apply: function (iana) { var z = TZ_ZONES.find(function (x) { return x.tz === iana; }); if (z) { applyTZ(z, true); return true; } return false; }
+    };
+
+    function updateLiveClock() {
+      const d = new Date(Date.now() + state.tzHours * 3600 * 1000);
+      const pad = n => String(n).padStart(2, '0');
+      if (liveClockTxt) liveClockTxt.textContent = `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())} ${state.tzCode || 'WIB'}`;
+    }
+    // terapkan zona tersimpan (kalau ada) atau default Jakarta/WIB
+    (function initTZ() {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem('tradenata_tz_v1') || 'null'); } catch (e) {}
+      const z = (saved && TZ_ZONES.find(x => x.tz === saved.tz)) || TZ_ZONES.find(x => x.tz === 'Asia/Jakarta');
+      if (z) applyTZ(z, false);
+    })();
+    setInterval(updateLiveClock, 1000);
+    updateLiveClock();
+
+    document.getElementById('latestBtn').addEventListener('click', () => { if (replay.dockOpen) exitReplay(); else loadCandles({ tf: state.tf, dir: 'desc' }); });
+    document.getElementById('fitBtn').addEventListener('click', () => chart.timeScale().fitContent());
+
+    [0, 1, 2].forEach(i => {
+      document.getElementById('btnMa' + i).addEventListener('click', () => {
+        state.indConfig[i].enabled = !state.indConfig[i].enabled;
+        applyIndConfig();
+      });
+    });
+    document.getElementById('btnVol').addEventListener('click', (e) => {
+      state.showVol = !state.showVol;
+      e.currentTarget.classList.toggle('ind-active', state.showVol);
+      try { localStorage.setItem('tradenata_show_vol_v1', state.showVol ? '1' : '0'); } catch (err) {}
+      renderSeries(true);
+    });
+    // sinkronkan tampilan tombol Volume dgn preferensi tersimpan (default tampil sekali untuk user baru)
+    document.getElementById('btnVol').classList.toggle('ind-active', !!state.showVol);
+
+    const SUN_SVG = '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>';
+    const MOON_SVG = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      if (window.TNThemes) { window.TNThemes.cyclePref(); return; }
+      state.isLight = !state.isLight;
+      document.body.classList.toggle('light', state.isLight);
+      document.getElementById('themeIcon').innerHTML = state.isLight ? MOON_SVG : SUN_SVG;
+      chart.applyOptions(themeOptions(state.isLight));
+    });
+
+    syncIndButtonsUI();
+
+    // Expose global bridge for Drawing, Settings & Bittime Suite
+    window.TN = {
+      chart, candleSeries, volumeSeries, state, replay, container, chartStage,
+      TF_SECONDS, getActiveCandles, fmtUnix, fmtPrice, renderSeries, loadCandles,
+      updateHUD, updateStatusBar, exitReplay, syncLiveBarMap,
+      setSelectMode, pauseReplay, cutReplayAtIndex, applyIndConfig, saveIndConfig
+    };
+
+    const urlParamsInit = new URLSearchParams(window.location.search);
+    if (!urlParamsInit.get('symbol')) {
+      loadCandles({ tf: 'D1', dir: 'desc' }).then(() => {
+        if (urlParamsInit.get('replay') === '1') {
+          replay.dockOpen = true;
+          setSelectMode(true);
+        }
+      });
+    }
+  </script>
+  <script src="/drawing-suite.js?v=1797826410"></script>
+  <script src="/settings-suite.js?v=1797826410"></script>
+  <script src="/bittime-bridge.js?v=1797826410"></script>
+  <script src="/pine-studio.js?v=1797826410"></script>
+  <script src="/drag-suite.js?v=1797826410"></script>
+  <script src="/multi-chart.js?v=1797826410"></script>
+  <script src="/chart-tabs.js?v=1797826410"></script>
+  <script src="/pattern-finder.js?v=1797826410"></script>
+  <script src="/xau-live.js?v=1797826410"></script>
+  <script src="/themes-suite.js?v=1797826410"></script>
+  <script src="/terminal-suite.js?v=1797826410"></script>
+  <script src="/extras-suite.js?v=1797826410"></script>
+  <script src="/more-suite.js?v=1797826410"></script>
+  <script src="/polish-suite.js?v=1797826410"></script>
+  <script src="/modal-skin.js?v=1797826410"></script>
+</body>
+</html>
